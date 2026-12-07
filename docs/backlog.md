@@ -46,6 +46,9 @@ These are tracked in `qa-report.md`:
 
 ## Done
 
+- 2026-12-07, `fix/lenis-section-navigation`:
+  - Resume Lenis when the menu closes. Header and fuse tracker links share fragment history, keyboard focus and the fixed-header offset.
+
 - 2026-12-07, `intro-fuse` (merged to `main`):
   - Lit-fuse intro with the boot log.
   - The desktop fuse tracker.

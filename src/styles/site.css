@@ -104,6 +104,7 @@
 * { margin: 0; }
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--header-h);
   background: var(--paper);
 }
 html.lenis, html.lenis body { height: auto; }

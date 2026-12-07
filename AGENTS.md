@@ -45,7 +45,7 @@ Astro docs: https://docs.astro.build (routing, components, styling guides).
 | Homepage: intro "lit fuse" (~8 s) | Done | Fuse burn, 8-line boot log, flash, logo ignite, Flip to header. Tune in `intro.ts` `T_*` constants. |
 | Homepage: hero (pinned, 240-frame scrub) | Done | Headline word cycles. |
 | Homepage: divisions film (pinned, 5 stops) | Done | R4 still needs a clean version from the client. |
-| Homepage: fuse scroll tracker (desktop) | Done | Hidden at 860 px and below, by the user's decision. |
+| Homepage: fuse scroll tracker (desktop) | Done | Uses the same section links as the header menu. Hidden at 860 px and below. |
 | Homepage: scope builder (Checklist) | Done | mailto only. |
 | Homepage: contact map (Natural Earth) | Done | Regenerate with `tools/map_ksa.py`. |
 | Homepage: tone shifts, eyebrow scramble, tab title | Done | |

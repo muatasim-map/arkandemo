@@ -33,7 +33,7 @@ export function initHeader() {
   addEventListener('resize', () => (sections = toned()));
 }
 
-export function initMenu() {
+export function initMenu(onToggle: (open: boolean) => void) {
   const btn = document.getElementById('hd-burger');
   const menu = document.getElementById('hd-menu');
   if (!btn || !menu) return;
@@ -42,6 +42,7 @@ export function initMenu() {
     btn.setAttribute('aria-expanded', String(open));
     menu.hidden = !open;
     root.classList.toggle('menu-open', open);
+    onToggle(open);
     if (open) menu.querySelector<HTMLElement>('a')?.focus();
   };
   btn.addEventListener('click', () => set(menu.hidden));
@@ -54,4 +55,5 @@ export function initMenu() {
       btn.focus();
     }
   });
+  return () => { if (!menu.hidden) set(false); };
 }

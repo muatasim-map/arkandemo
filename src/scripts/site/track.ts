@@ -15,7 +15,7 @@ const X = 28;           // fuse x, px
 const TOP = 0.14;       // fuse runs from 14% to 92% of the viewport height
 const BOT = 0.92;
 
-export function initTrack(scrollTo: (el: HTMLElement) => void): { light: (strike: boolean) => void } | null {
+export function initTrack(): { light: (strike: boolean) => void } | null {
   const nav = document.getElementById('tr');
   const fx = document.getElementById('tr-fx') as HTMLCanvasElement | null;
   const label = document.getElementById('tr-label');
@@ -174,14 +174,6 @@ export function initTrack(scrollTo: (el: HTMLElement) => void): { light: (strike
   layout();
   addEventListener('resize', layout);
   ScrollTrigger.addEventListener('refresh', layout);
-
-  ticks.forEach((t, i) => t.addEventListener('click', (e) => {
-    const s = secs[i];
-    if (!s) return;
-    e.preventDefault();
-    e.stopPropagation();
-    scrollTo(s);
-  }));
 
   const light = (strike: boolean) => {
     nav.classList.add('is-lit');
