@@ -1,0 +1,22 @@
+---
+import Legal from '../components/site/Legal.astro';
+import { company, contact } from '../data/company';
+---
+<Legal title="Privacy policy" description={`How ${company.name} handles information on this website.`} path="/privacy/">
+  <p>This page describes what this website does with information. {company.legalName} ("Arkan") operates it.</p>
+
+  <h2>What this website collects</h2>
+  <p>The website has no accounts, no payments and no data-collection forms. It does not use tracking or advertising cookies, and it does not run analytics at present.</p>
+
+  <h2>Enquiries</h2>
+  <p>The "Send RFQ" button opens your own email app with a message prepared for you to complete and send. Arkan receives only what you choose to send, by email, to {contact.email}. Online submission is not connected yet.</p>
+
+  <h2>Browser storage</h2>
+  <p>To remember that you have seen the opening animation and to remember your cookie choice, the site stores two small values in your browser. They stay on your device and are not sent to Arkan. See the <a href="/cookies/">cookie notice</a>.</p>
+
+  <h2>Changes</h2>
+  <p>If the website later adds analytics, a live map or an enquiry form, this page will be updated first, and anything that sets cookies will wait for your consent.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this page: <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+</Legal>

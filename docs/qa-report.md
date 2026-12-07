@@ -38,3 +38,7 @@ Date: 2026-12-06. Checked in Chromium (the Claude desktop browser pane and headl
 5. **Main script.** 164 KB raw, 63 KB gzipped (GSAP with ScrollTrigger, Flip, SplitText and DrawSVG).
 6. **Dummy controls.** Arabic, company profile and WhatsApp (see the README).
 7. **Client confirmations.** The client list and logo permissions, the Gemini commercial-use terms, the ISO wording and the division copy.
+8. **Demo content (src/data/demo.ts).** Visible placeholders until Arkan supplies real values in `company.ts`: phone `+966 5X XXX XXXX` (not clickable), working hours "(sample)", CR `0000000000`, VAT `3XXXXXXXXXXXXXX3`, LinkedIn (toast only). The WhatsApp float only shows the "coming soon" toast: a made-up number could reach a stranger. Set `DEMO = false` to hide every placeholder still unfilled. The address and email are Arkan's own, from the former site.
+9. **Legal pages are draft templates.** `/privacy`, `/terms` and `/cookies` describe only what the site does today and carry a "Draft template. Not legal advice" banner. Arkan's legal adviser must review them, and the governing-law line is still open. The cookie bar defaults to Decline: when a live map or analytics is added it must wait for `window.arkanConsent() === 'accepted'`.
+10. **Company profile.** The download button serves a blank one-page PDF (`public/company-profile.pdf`). Overwrite it with Arkan's approved profile.
+11. **Map.** A stylised outline with the pin on Al Jubail, from the supplied address. No third-party requests.

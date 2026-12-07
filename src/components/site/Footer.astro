@@ -5,6 +5,7 @@
  */
 import { company, contact, quality } from '../../data/company';
 import { divisions } from '../../data/divisions';
+import { info } from '../../data/demo';
 const year = new Date().getFullYear();
 ---
 <footer class="ft" data-tone="night">
@@ -38,6 +39,8 @@ const year = new Date().getFullYear();
           <li><a href="/#about">About</a></li>
           <li><a href="/#clients">Clients</a></li>
           <li><a href="/#enquire">Request a Quote</a></li>
+          {info.careersHref && <li><a href={info.careersHref} data-cursor="Email">Careers</a></li>}
+          {info.linkedin.v && <li><button type="button" data-todo="LinkedIn" class="ft__ar">LinkedIn</button></li>}
           <li><button type="button" data-todo="Arabic version" class="ft__ar"><span class="ar" lang="ar">العربية</span></button></li>
         </ul>
       </div>
@@ -46,6 +49,13 @@ const year = new Date().getFullYear();
     <div class="ft__legal mono">
       <span>© {year} {company.legalName}</span>
       <span>{quality.iso}</span>
+      {info.cr.v && <span>CR {info.cr.v}{info.cr.demo ? ' (placeholder)' : ''}</span>}
+      {info.vat.v && <span>VAT {info.vat.v}{info.vat.demo ? ' (placeholder)' : ''}</span>}
+      <nav class="ft__laws" aria-label="Legal">
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+        <a href="/cookies/">Cookies</a>
+      </nav>
     </div>
   </div>
 
@@ -91,6 +101,8 @@ const year = new Date().getFullYear();
     color: var(--on-dark-2);
     font-size: 0.6rem;
   }
+  .ft__laws { display: flex; gap: 1.25rem; margin-left: auto; }
+  .ft__laws a:hover { color: var(--on-dark); }
   .ft__word {
     position: relative;
     z-index: 1;

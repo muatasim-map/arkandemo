@@ -1,0 +1,71 @@
+---
+/**
+ * Cookie bar. The site sets no tracking or advertising cookies today; the
+ * choice is stored so that anything added later (a live map, analytics) can
+ * check it first. Decline is the default: nothing loads without Accept.
+ */
+---
+<div class="ck-bar" id="consent" role="dialog" aria-label="Cookie notice" hidden>
+  <p>
+    This site uses no tracking or advertising cookies. A live map or analytics may be added later, and only with your consent.
+    <a href="/cookies/">Cookie notice</a>
+  </p>
+  <div class="ck-bar__acts">
+    <button type="button" class="ck-bar__b" data-consent="declined">Decline</button>
+    <button type="button" class="ck-bar__b ck-bar__b--yes" data-consent="accepted">Accept</button>
+  </div>
+</div>
+<script>
+  // window.arkanConsent() returns 'accepted' | 'declined' | null. Anything that sets cookies must wait for 'accepted'.
+  const KEY = 'arkan-consent';
+  const get = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  (window as unknown as { arkanConsent: () => string | null }).arkanConsent = get;
+  const bar = document.getElementById('consent');
+  if (bar && !get()) {
+    setTimeout(() => { bar.hidden = false; requestAnimationFrame(() => bar.classList.add('is-on')); }, 1800);
+    bar.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-consent]');
+      if (!b) return;
+      try { localStorage.setItem(KEY, b.dataset.consent!); } catch {}
+      bar.classList.remove('is-on');
+      setTimeout(() => (bar.hidden = true), 400);
+      document.dispatchEvent(new CustomEvent('arkan:consent', { detail: b.dataset.consent }));
+    });
+  }
+</script>
+<style is:global>
+  .ck-bar {
+    position: fixed;
+    z-index: 75;
+    left: max(1rem, env(safe-area-inset-left));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    max-width: min(34rem, calc(100vw - 6.5rem));
+    display: grid;
+    gap: 0.9rem;
+    padding: 1.1rem 1.25rem;
+    background: rgb(5 10 18 / 0.94);
+    color: var(--on-dark);
+    border: 1px solid var(--rule-dark);
+    font-size: var(--t-small);
+    line-height: 1.45;
+    opacity: 0;
+    transform: translateY(1rem);
+    transition: opacity 0.4s ease, transform 0.5s var(--ease-out);
+    backdrop-filter: blur(10px);
+  }
+  .ck-bar[hidden] { display: none; }
+  .ck-bar.is-on { opacity: 1; transform: none; }
+  .ck-bar a { text-decoration: underline; text-underline-offset: 3px; color: var(--cyan-hi); }
+  .ck-bar__acts { display: flex; gap: 0.6rem; }
+  .ck-bar__b {
+    padding: 0.55rem 1.1rem;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    color: var(--on-dark);
+    font: inherit;
+    font-weight: 600;
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .ck-bar__b:hover { background: #fff; color: var(--night); }
+  .ck-bar__b--yes { background: var(--cyan); border-color: var(--cyan); color: var(--night); }
+  @media (max-width: 560px) { .ck-bar { max-width: calc(100vw - 2rem); bottom: 5.25rem; } }
+</style>

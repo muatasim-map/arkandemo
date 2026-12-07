@@ -205,6 +205,10 @@ ul, ol { list-style: none; padding: 0; }
 .btn {
   --bg: var(--ink);
   --fg: var(--paper);
+  /* Magnetic offset, driven by the cursor (cursor.ts). */
+  --mx: 0px;
+  --my: 0px;
+  translate: var(--mx) var(--my);
   position: relative;
   display: inline-flex;
   align-items: center;

@@ -1,0 +1,22 @@
+---
+import Legal from '../components/site/Legal.astro';
+import { company } from '../data/company';
+---
+<Legal title="Cookie notice" description={`Cookies and browser storage on the ${company.name} website.`} path="/cookies/">
+  <p>This notice explains what the website stores in your browser.</p>
+
+  <h2>Cookies</h2>
+  <p>The site sets no tracking or advertising cookies at present.</p>
+
+  <h2>Browser storage</h2>
+  <ul>
+    <li><strong>Opening animation:</strong> remembers, for the current visit, that you have seen it (session storage, cleared when you close the tab).</li>
+    <li><strong>Your cookie choice:</strong> remembers whether you accepted or declined (local storage, stays on your device).</li>
+  </ul>
+
+  <h2>If this changes</h2>
+  <p>If a live map or analytics is added later, it may set cookies from its provider. It will load only after you press Accept, and declining is the default.</p>
+
+  <h2>Changing your choice</h2>
+  <p>Clear this site's data in your browser settings and the cookie bar will ask again.</p>
+</Legal>

@@ -1,0 +1,25 @@
+---
+import Legal from '../components/site/Legal.astro';
+import { company, contact } from '../data/company';
+---
+<Legal title="Terms of use" description={`Terms for using the ${company.name} website.`} path="/terms/">
+  <p>By using this website you agree to these terms. {company.legalName} ("Arkan") operates it.</p>
+
+  <h2>Information on this site</h2>
+  <p>The site gives a general description of Arkan's services. It is not an offer or a contract. Scope, price and timing for any work are agreed in writing with Arkan.</p>
+
+  <h2>Intellectual property</h2>
+  <p>The Arkan name, logo and site content belong to Arkan. Other names and logos shown (including client and national-programme marks) belong to their owners and appear for identification only.</p>
+
+  <h2>Images</h2>
+  <p>Some imagery on this site is illustrative and does not show Arkan's own sites, staff or projects.</p>
+
+  <h2>Links and availability</h2>
+  <p>Arkan does not guarantee the site will always be available or error-free, and is not responsible for external sites it links to.</p>
+
+  <h2>Governing law</h2>
+  <p>Governing law and jurisdiction: to be confirmed by Arkan's legal adviser.</p>
+
+  <h2>Contact</h2>
+  <p><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+</Legal>

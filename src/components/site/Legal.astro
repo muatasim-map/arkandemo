@@ -1,0 +1,50 @@
+---
+/**
+ * Draft legal page template. These pages exist so the footer links work and
+ * the structure is ready. The wording is a plain description of what this
+ * site actually does, NOT legal advice, and it must be reviewed and approved
+ * by Arkan's legal adviser before launch.
+ */
+import Site from '../../layouts/Site.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  updated?: string;
+}
+const { title, description, path } = Astro.props;
+---
+<Site title={title} description={description} path={path} intro={false}>
+  <section class="lg section" data-tone="day" aria-labelledby="lg-h">
+    <div class="wrap lg__in">
+      <p class="lg__draft mono"><i aria-hidden="true"></i>Draft template. Not legal advice. To be reviewed and approved by Arkan's legal adviser before launch.</p>
+      <h1 class="h2" id="lg-h">{title}</h1>
+      <div class="lg__body">
+        <slot />
+      </div>
+    </div>
+  </section>
+</Site>
+<style is:global>
+  .lg { background: var(--paper); padding-top: calc(var(--header-h) + clamp(2rem, 5vw, 4rem)); min-height: 80svh; }
+  .lg__in { display: grid; gap: 1.75rem; max-width: 52rem; }
+  .lg__draft {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: fit-content;
+    padding: 0.55rem 0.9rem;
+    background: #fff;
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+    font-size: 0.62rem;
+    line-height: 1.4;
+  }
+  .lg__draft i { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--crimson); }
+  .lg__body { display: grid; gap: 1.25rem; }
+  .lg__body h2 { font-size: var(--t-h3); font-weight: 700; font-stretch: 88%; margin-top: 1rem; }
+  .lg__body p, .lg__body li { color: var(--ink-2); line-height: 1.65; max-width: 62ch; }
+  .lg__body ul { display: grid; gap: 0.4rem; padding-left: 1.1rem; list-style: disc; }
+  .lg__body a { text-decoration: underline; text-underline-offset: 3px; color: var(--steel); }
+</style>

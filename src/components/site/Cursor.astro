@@ -1,36 +1,113 @@
 ---
-/** Custom cursor: a dot and a ring that grows over interactive targets. Fine pointers only. */
+/**
+ * Custom cursor (fine pointers with motion on only). A dot and a ring that
+ * take their colour from the section underneath (data-tone) and change shape
+ * by context: see src/scripts/site/cursor.ts for the modes.
+ */
 ---
-<div class="cur is-hidden" id="cur" aria-hidden="true">
-  <span class="cur__ring"><span class="cur__label mono" id="cur-label"></span></span>
+<div class="cur is-hidden" id="cur" aria-hidden="true" data-mode="" data-tone="night">
+  <span class="cur__ring"><span class="cur__label mono" id="cur-label"></span><i class="cur__tick"></i></span>
   <span class="cur__dot"></span>
 </div>
 <style is:global>
   .cur { display: none; }
   html.cursor-on .cur {
+    --c: #fff;
     display: block;
     position: fixed;
     left: 0;
     top: 0;
     z-index: var(--z-cursor);
     pointer-events: none;
-    color: #fff;
-    filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.55));
+    transition: opacity 200ms;
   }
-  .cur__dot, .cur__ring { position: absolute; left: 0; top: 0; border-radius: 50%; }
-  .cur__dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: currentColor; }
+  .cur[data-tone='day'] { --c: var(--ink); }
+  .cur.is-hidden { opacity: 0; }
+
+  .cur__dot, .cur__ring { position: absolute; left: 0; top: 0; translate: -50% -50%; }
+  .cur__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--c);
+    transition: background-color 300ms, opacity 200ms, scale 200ms var(--ease-out);
+  }
   .cur__ring {
     width: 38px;
     height: 38px;
-    margin: -19px 0 0 -19px;
-    box-shadow: inset 0 0 0 1px currentColor;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--c);
+    background: transparent;
     display: grid;
     place-items: center;
-    transition: width 240ms var(--ease-out), height 240ms var(--ease-out), margin 240ms var(--ease-out), opacity 200ms;
+    overflow: hidden;
+    transition:
+      width 320ms var(--ease-out), height 320ms var(--ease-out), border-radius 320ms var(--ease-out),
+      background-color 260ms, box-shadow 300ms, opacity 200ms, scale 220ms var(--ease-out);
   }
-  .cur.is-hover .cur__ring { width: 78px; height: 78px; margin: -39px 0 0 -39px; }
-  .cur__label { font-size: 0.58rem; opacity: 0; transition: opacity 160ms; }
-  .cur.is-hover .cur__label { opacity: 1; }
-  .cur.is-hidden { opacity: 0; }
+  .cur__label {
+    color: #fff;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 160ms;
+  }
+  .cur__tick { display: none; }
+
+  /* Plain target: a solid crimson disc. */
+  .cur[data-mode='disc'] .cur__ring { width: 22px; height: 22px; background: var(--crimson); box-shadow: none; }
+  .cur[data-mode='disc'] .cur__dot { opacity: 0; }
+
+  /* Labelled target: a larger disc carrying a word. */
+  .cur[data-mode='label'] .cur__ring,
+  .cur[data-mode='magnet'] .cur__ring,
+  .cur[data-mode='explore'] .cur__ring { width: 84px; height: 84px; background: var(--crimson); box-shadow: none; }
+  .cur[data-mode='magnet'] .cur__ring { width: 64px; height: 64px; }
+  .cur[data-mode='explore'] .cur__ring { width: 104px; height: 104px; }
+  .cur[data-mode='label'] .cur__label,
+  .cur[data-mode='magnet'] .cur__label,
+  .cur[data-mode='explore'] .cur__label { opacity: 1; }
+  .cur[data-mode='label'] .cur__dot,
+  .cur[data-mode='magnet'] .cur__dot,
+  .cur[data-mode='explore'] .cur__dot { opacity: 0; }
+  .cur[data-mode='explore'] .cur__label::after { content: ' →'; }
+
+  /* Dummy controls: muted, so nobody expects them to work yet. */
+  .cur[data-mode='soon'] .cur__ring { width: 70px; height: 70px; background: rgb(120 128 145 / 0.85); box-shadow: none; }
+  .cur[data-mode='soon'] .cur__label { opacity: 1; }
+  .cur[data-mode='soon'] .cur__dot { opacity: 0; }
+
+  /* Scroll-driven stages: a ring with a falling tick. */
+  .cur[data-mode='scroll'] .cur__ring { width: 72px; height: 72px; }
+  .cur[data-mode='scroll'] .cur__label { opacity: 1; color: var(--c); translate: 0 -0.35rem; }
+  .cur[data-mode='scroll'] .cur__tick {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    width: 1px;
+    height: 10px;
+    background: var(--c);
+    animation: cur-tick 1.4s var(--ease-out) infinite;
+  }
+  @keyframes cur-tick {
+    0% { transform: translateY(-4px) scaleY(0); transform-origin: top; }
+    45% { transform: translateY(0) scaleY(1); transform-origin: top; }
+    100% { transform: translateY(8px) scaleY(0); transform-origin: bottom; }
+  }
+
+  /* Sector tiles: the ring becomes the tile's frame. */
+  .cur[data-mode='snap'] .cur__ring { border-radius: 0; box-shadow: inset 0 0 0 1.5px var(--c); }
+  .cur[data-mode='snap'] .cur__dot { opacity: 0; }
+
+  /* Reading: the ring steps aside, the dot stays. */
+  .cur[data-mode='text'] .cur__ring { opacity: 0; scale: 0.6; }
+
+  .cur.is-down .cur__ring { scale: 0.85; }
+  .cur.is-down .cur__dot { scale: 0.7; }
+
   html.cursor-on, html.cursor-on a, html.cursor-on button { cursor: none; }
+  html.cursor-on input, html.cursor-on textarea { cursor: text; }
 </style>
