@@ -6,6 +6,7 @@
  */
 ---
 <div class="cur is-hidden" id="cur" aria-hidden="true" data-mode="" data-tone="night">
+  <canvas class="cur__fx" id="cur-fx"></canvas>
   <span class="cur__ring"><span class="cur__label mono" id="cur-label"></span><i class="cur__tick"></i>
     <svg class="cur__ret" viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" /><path d="M32 4v10M32 50v10M4 32h10M50 32h10" /><path class="cur__ret-x" d="M32 25v4M32 35v4M25 32h4M35 32h4" /><circle class="cur__ret-c" cx="32" cy="32" r="2.2" /></svg>
   </span>
@@ -25,6 +26,9 @@
   }
   .cur[data-tone='day'] { --c: rgb(214 78 14); }
   .cur.is-hidden { opacity: 0; }
+  /* Click sparks canvas: stays visible when the pointer hides. */
+  .cur__fx { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; }
+  .cur.is-hidden .cur__fx { opacity: 1; }
 
   .cur__dot, .cur__ring { position: absolute; left: 0; top: 0; translate: -50% -50%; }
   .cur__dot {

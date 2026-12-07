@@ -133,7 +133,56 @@ export function initCursor() {
     });
   }, { passive: true });
 
-  addEventListener('pointerdown', () => cur.classList.add('is-down'));
+  /* ---- Click sparks: a small burst on every click --------------------- */
+  const fx = document.getElementById('cur-fx') as HTMLCanvasElement | null;
+  const ctx = fx?.getContext('2d') ?? null;
+  const calm = root.classList.contains('motion-off');
+  const sparks: { x: number; y: number; vx: number; vy: number; life: number; day: boolean }[] = [];
+  let fxOn = false;
+  const size = () => {
+    if (!fx || !ctx) return;
+    const d = Math.min(devicePixelRatio || 1, 2);
+    fx.width = innerWidth * d; fx.height = innerHeight * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  };
+  size();
+  addEventListener('resize', size);
+  const draw = () => {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx; s.y += s.vy; s.vy += 0.16; s.vx *= 0.95; s.life -= 0.033;
+      if (s.life <= 0) { sparks.splice(i, 1); continue; }
+      ctx.globalCompositeOperation = s.day ? 'source-over' : 'lighter';
+      ctx.strokeStyle = s.day
+        ? `rgba(${s.life > 0.5 ? '214,78,14' : '178,34,52'},${s.life})`
+        : `rgba(255,${110 + s.life * 120 | 0},${40 + s.life * 60 | 0},${s.life})`;
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(s.x - s.vx * 1.6, s.y - s.vy * 1.6);
+      ctx.stroke();
+    }
+    if (sparks.length) requestAnimationFrame(draw);
+    else fxOn = false;
+  };
+  const burst = (x: number, y: number) => {
+    if (!ctx || calm) return;
+    const day = cur.dataset.tone === 'day';
+    const n = 6 + (Math.random() * 5 | 0);
+    for (let k = 0; k < n; k++) {
+      const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 3.5;
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, life: 0.8 + Math.random() * 0.2, day });
+    }
+    if (!fxOn) { fxOn = true; requestAnimationFrame(draw); }
+  };
+
+  addEventListener('pointerdown', (e) => {
+    cur.classList.add('is-down');
+    if (e.pointerType === 'mouse') burst(e.clientX, e.clientY);
+  });
   addEventListener('pointerup', () => cur.classList.remove('is-down'));
   document.addEventListener('pointerleave', () => cur.classList.add('is-hidden'));
   addEventListener('blur', () => cur.classList.add('is-hidden'));
