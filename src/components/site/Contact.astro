@@ -50,7 +50,7 @@ const lines = Array.from({ length: 12 }, (_, i) => i);
       </dl>
     </div>
 
-    <figure class="rc__map" data-rise>
+    <figure class="rc__map" data-rise data-cursor-mode="reticle" data-cursor="AL JUBAIL">
       <svg viewBox="0 0 880 680" overflow="hidden" role="img" aria-label="Map of Saudi Arabia with a marker at Al Jubail, Eastern Province">
         <g class="rc__grid-lines" aria-hidden="true">
           {lines.map((i) => <path d={`M${i * 80} 0V680`} />)}

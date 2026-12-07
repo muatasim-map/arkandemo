@@ -10,6 +10,15 @@
 import { divisions } from '../../data/divisions';
 import { panels } from '../../data/home';
 
+// Tiny line icons for the film rail, one per division (viewBox 16x16).
+const RAIL_ICON: Record<string, string[]> = {
+  'operation-maintenance': ['M10.5 2.5a3 3 0 0 0-3.3 4L2.5 11.2l2.3 2.3 4.7-4.7a3 3 0 0 0 4-3.3l-1.9 1.9-2-.4-.4-2Z'],
+  'industrial-services-fabrication': ['M8.5 7.5l2.2-2.2 2 2-2.2 2.2Z', 'M2.5 13.5l6-6', 'M13 11l1.4 1', 'M11.6 13l.5 1.4', 'M14 9.4h1.4'],
+  'trading-procurement': ['M2.5 5.5L8 3l5.5 2.5v6L8 14l-5.5-2.5Z', 'M2.5 5.5L8 8l5.5-2.5', 'M8 8v6'],
+  'manpower-technical-support': ['M3 11.5a5 5 0 0 1 10 0Z', 'M1.5 11.5h13', 'M7 6.7V5h2v1.7'],
+  'logistics-supply-chain': ['M1.5 4.5h8v7h-8Z', 'M9.5 7h3l2 2.5v2h-5', 'M4.5 11.7a1.3 1.3 0 1 0 .01 0', 'M11.5 11.7a1.3 1.3 0 1 0 .01 0'],
+};
+
 const stops = panels.map((p) => ({ p, d: divisions.find((x) => x.slug === p.slug)! }));
 ---
 <section class="dv" id="divisions" aria-labelledby="dv-h">
@@ -56,7 +65,10 @@ const stops = panels.map((p) => ({ p, d: divisions.find((x) => x.slug === p.slug
       <nav class="fm__rail" aria-label="Divisions">
         <ol>
           {stops.map(({ d }, i) => (
-            <li><button type="button" data-go={i}><span class="mono">{d.index}</span><b>{d.short}</b></button></li>
+            <li><button type="button" data-go={i}>
+              <svg class="fm__ic" viewBox="0 0 16 16" aria-hidden="true">{(RAIL_ICON[d.slug] ?? []).map((p, i) => <path class={i === 0 ? 'fm__ic-f' : undefined} d={p} />)}</svg>
+              <span class="mono">{d.index}</span><b>{d.short}</b>
+            </button></li>
           ))}
         </ol>
       </nav>
@@ -180,6 +192,11 @@ const stops = panels.map((p) => ({ p, d: divisions.find((x) => x.slug === p.slug
   }
   .fm__rail b { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0; transform: translateX(6px); transition: opacity 0.3s ease, transform 0.3s ease; }
   .fm__rail .mono { font-size: 0.66rem; }
+  .fm__ic { order: -1; width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: translateX(6px); transition: opacity 0.3s ease, transform 0.3s ease; }
+  .fm__rail button:hover .fm__ic, .fm__rail button:focus-visible .fm__ic, .fm__rail button.is-on .fm__ic { opacity: 1; transform: none; }
+  .fm__rail button.is-on .fm__ic { stroke: var(--cyan-hi); }
+  .fm__ic-f { fill: currentColor; fill-opacity: 0.25; }
+  .fm__rail button.is-on .fm__ic-f { fill: var(--cyan-hi); fill-opacity: 1; }
   .fm__rail button::after { content: ''; width: 1.6rem; height: 2px; background: currentColor; transform-origin: right; transform: scaleX(0.45); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
   .fm__rail button:hover, .fm__rail button:focus-visible, .fm__rail button.is-on { color: #fff; }
   .fm__rail button:hover b, .fm__rail button:focus-visible b, .fm__rail button.is-on b { opacity: 1; transform: none; }

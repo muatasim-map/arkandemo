@@ -1,7 +1,35 @@
 ---
-/** The crimson call to action. Its type widens as it scrolls into view. */
+/**
+ * The crimson call to action. Its type widens as it scrolls into view. Behind it,
+ * a process schematic (pump, valve, pressure gauge, vessel) draws itself and the
+ * gauge needle swings into the red: the line is down. Tags are drawing labels only.
+ */
+const P = [
+  'M0 300H80', 'M110 270A30 30 0 1 0 110.01 270Z', 'M140 300H230V190H270',
+  'M306 190H560V300H530', 'M420 190V186', 'M440 270H530V350H440Z', 'M485 350V376H0',
+];
+const TICKS = Array.from({ length: 8 }, (_, i) => {
+  const t = ((-70 + i * 20) * Math.PI) / 180, s = Math.sin(t), c = Math.cos(t);
+  return `M${(420 + 44 * s).toFixed(1)} ${(130 - 44 * c).toFixed(1)}L${(420 + 52 * s).toFixed(1)} ${(130 - 52 * c).toFixed(1)}`;
+});
 ---
 <section class="bd" id="contact" data-tone="night" aria-labelledby="bd-h">
+  <svg class="bd__art" viewBox="0 0 600 400" aria-hidden="true" data-rise>
+    <g class="bd__fill">
+      <circle cx="110" cy="300" r="30" /><path d="M440 270H530V350H440Z" />
+      <path class="bd__acc" d="M270 176L306 204V176L270 204Z" />
+    </g>
+    {P.map((d, k) => <path d={d} pathLength="1" style={`--k:${k}`} />)}
+    <path d="M98 284L128 300L98 316Z" class="bd__solid" />
+    <path d="M288 190V160M272 160H304" pathLength="1" style="--k:7" />
+    <path class="bd__acc-ln" d="M270 176L306 204V176L270 204Z" pathLength="1" style="--k:4" />
+    <circle class="bd__face" cx="420" cy="130" r="58" />
+    {TICKS.map((d) => <path class="bd__tick" d={d} />)}
+    <path class="bd__zone" d="M447.5 90.7A48 48 0 0 1 466.4 117.6" />
+    <g class="bd__needle"><path d="M420 130L420 84" /><circle cx="420" cy="130" r="5" /></g>
+    <text x="80" y="356">P-101</text><text x="264" y="150">XV-12</text><text x="490" y="78">PI-03</text><text x="448" y="262">V-04</text>
+    <circle class="bd__dot" r="5" />
+  </svg>
   <div class="wrap bd__in">
     <p class="mono bd__eyebrow">Line down, or a shutdown coming?</p>
     <h2 class="bd__h" id="bd-h">
@@ -22,7 +50,44 @@
 </section>
 
 <style is:global>
-  .bd { background: var(--crimson); color: #fff; overflow: clip; }
+  .bd { position: relative; background: var(--crimson); color: #fff; overflow: clip; }
+  .bd__in { position: relative; z-index: 1; }
+  .bd__art {
+    position: absolute;
+    right: 2%;
+    top: 50%;
+    width: min(48vw, 640px);
+    height: auto;
+    translate: 0 -50%;
+    fill: none;
+    stroke: rgb(255 255 255 / 0.6);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  html.motion-on.js-ready .bd__art[data-rise]:not(.is-in) { transform: none; opacity: 1; }
+  .bd__art path { vector-effect: non-scaling-stroke; }
+  .bd__art text { fill: rgb(255 255 255 / 0.75); stroke: none; font: 600 12px var(--f-mono); letter-spacing: 0.14em; }
+  html.motion-on .bd__art path[pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2s var(--ease-out) calc(var(--k) * 80ms); }
+  html.motion-on .bd__art.is-in path[pathLength] { stroke-dashoffset: 0; }
+  .bd__fill { fill: rgb(255 255 255 / 0.12); stroke: none; }
+  .bd__fill .bd__acc { fill: var(--cyan, #3fd0e0); }
+  .bd__solid { fill: rgb(255 255 255 / 0.6); stroke: none; }
+  .bd__face { fill: #fff; stroke: rgb(255 255 255 / 0.9); stroke-width: 4; }
+  .bd__tick { stroke: var(--night); stroke-width: 2.5; }
+  .bd__zone { stroke: var(--night) !important; stroke-width: 7 !important; stroke-linecap: butt; }
+  html.motion-on .bd__fill, html.motion-on .bd__solid, html.motion-on .bd__face, html.motion-on .bd__tick, html.motion-on .bd__zone, html.motion-on .bd__needle { opacity: 0; transition: opacity 0.6s ease 0.9s; }
+  html.motion-on .bd__art.is-in :is(.bd__fill, .bd__solid, .bd__face, .bd__tick, .bd__zone, .bd__needle) { opacity: 1; }
+  .bd__needle { transform-box: view-box; transform-origin: 420px 130px; rotate: -70deg; stroke: var(--crimson); stroke-width: 4; }
+  .bd__needle circle { fill: var(--night); stroke: none; }
+  html.motion-on .bd__art.is-in .bd__needle { rotate: 62deg; transition: opacity 0.4s ease 1s, rotate 1.6s cubic-bezier(0.3, 1.6, 0.5, 1) 1.4s; animation: bd-tremble 0.18s ease-in-out 3.1s infinite alternate; }
+  html.motion-off .bd__needle { rotate: 62deg; }
+  .bd__dot { fill: #fff; stroke: none; offset-path: path('M0 300H230V190H560V300'); opacity: 0; }
+  html.motion-on .bd__art.is-in .bd__dot { opacity: 0.9; animation: bd-flow 5s linear 2s infinite both; }
+  @keyframes bd-tremble { from { rotate: 60deg; } to { rotate: 64deg; } }
+  @keyframes bd-flow { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  @media (max-width: 860px) { .bd__art { width: 120vw; right: -40%; opacity: 0.6; } }
   .bd__in { padding-block: clamp(5rem, 13vw, 11rem); display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
   .bd__eyebrow { color: #fff; }
   .bd__h { margin: 0; display: grid; font-weight: 800; line-height: 0.84; letter-spacing: -0.035em; }

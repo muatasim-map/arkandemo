@@ -7,6 +7,17 @@ import { contact } from '../../data/company';
 // visitor's own mail app with whatever was filled in (src/scripts/site/home.ts).
 // Nothing is sent by the site, so nothing claims an enquiry was delivered.
 const body = checklist.map((c) => `${c.k}:`).join('\n\n') + '\n';
+// One bold icon per item (viewBox 48x48): ink outline, one solid accent shape.
+type Part = { d: string; c: 'ac' | 'ln' };
+const ln = (...ds: string[]): Part[] => ds.map((d) => ({ c: 'ln' as const, d }));
+const ac = (d: string): Part => ({ c: 'ac', d });
+const ICON: Record<string, Part[]> = {
+  Scope: [...ln('M11 9h26v32H11Z'), ac('M18 5h12v7H18Z'), ...ln('M17 21h14', 'M17 28h14', 'M17 35h8')],
+  Equipment: [...ln('M6 14h36v22H6Z'), ac('M14 20h20v10H14Z'), ...ln('M10 18h.1', 'M38 18h.1', 'M10 32h.1', 'M38 32h.1')],
+  Location: [...ln('M5 38l19-7 19 7-19 7Z'), ac('M24 34C17 25 15 22 15 17a9 9 0 0 1 18 0c0 5-2 8-9 17Z'), ...ln('M24 14.5a2.5 2.5 0 1 0 .01 0')],
+  Dates: [...ln('M8 12h32v28H8Z', 'M8 20h32', 'M16 7v8', 'M32 7v8'), ac('M28 27h7v7h-7Z')],
+  Quantities: [...ln('M6 28h15v14H6Z', 'M27 28h15v14H27Z'), ac('M16.5 10h15v14h-15Z')],
+};
 const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for quotation')}&body=${encodeURIComponent(body)}`;
 ---
 <section class="ck section" id="enquire" data-tone="day" aria-labelledby="ck-h">
@@ -30,6 +41,11 @@ const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for q
     <ol class="ck__list" id="ck-list">
       {checklist.map((c, i) => (
         <li data-rise>
+          {ICON[c.k] && (
+            <svg class="ck__ic" viewBox="0 0 48 48" aria-hidden="true">
+              {ICON[c.k].map((p, k) => <path class={p.c} d={p.d} pathLength="1" style={`--k:${k}`} />)}
+            </svg>
+          )}
           <span class="ck__n">{String(i + 1).padStart(2, '0')}</span>
           <span class="ck__k">{c.k}</span>
           <span class="ck__v">{c.v}</span>
@@ -54,6 +70,22 @@ const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for q
     border-top: 1px solid var(--rule);
   }
   .ck__list li:last-child { border-bottom: 1px solid var(--rule); }
+  /* Item icons, top right of each row; they draw in as the row arrives. */
+  .ck__list li { position: relative; padding-right: 3.75rem; }
+  .ck__ic {
+    position: absolute; right: 0; top: clamp(1.1rem, 2.2vw, 1.8rem);
+    width: 3.5rem; height: auto; overflow: visible;
+    color: var(--ink-2); --acc: var(--crimson);
+    fill: none; stroke: currentColor; stroke-width: 1.75;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .ck__ic path { vector-effect: non-scaling-stroke; }
+  .ck__ic .ac { fill: var(--acc); stroke: var(--acc); transition: fill 0.4s ease, stroke 0.4s ease; }
+  html.motion-on .ck__ic .ln { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s var(--ease-out) calc(var(--k) * 70ms + 0.2s); }
+  html.motion-on .ck__list li.is-in .ck__ic .ln { stroke-dashoffset: 0; }
+  html.motion-on .ck__ic .ac { scale: 0; transform-box: fill-box; transform-origin: center; transition: scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.9s, fill 0.4s ease, stroke 0.4s ease; }
+  html.motion-on .ck__list li.is-in .ck__ic .ac { scale: 1; }
+  .ck__list li.is-done .ck__ic { --acc: #e0661f; }
   /* The fuse: unlit crimson down the list, burnt ember as answers fill in. */
   .ck__list { position: relative; --p: 0; }
   .ck__list::before, .ck__list::after { content: ''; position: absolute; left: -1.25rem; top: 0; width: 2px; }

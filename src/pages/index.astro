@@ -8,6 +8,7 @@ import Checklist from '../components/site/Checklist.astro';
 import Band from '../components/site/Band.astro';
 import Contact from '../components/site/Contact.astro';
 import Track from '../components/site/Track.astro';
+import Pipe from '../components/site/Pipe.astro';
 import { divisions } from '../data/divisions';
 import { siteUrl } from '../data/company';
 
@@ -31,9 +32,12 @@ const schema = {
 >
   <Hero />
   <Clients />
+  <Pipe tag="LINE 02" flip />
   <Divisions />
   <About />
+  <Pipe tag="LINE 04" />
   <Checklist />
+  <Pipe tag="LINE 05" flip />
   <Band />
   <Contact />
   <Track />

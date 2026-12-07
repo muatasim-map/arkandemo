@@ -13,10 +13,11 @@
      sector tiles .................... snap   (ring frames the tile)
      hero and film stages ............ scroll "Scroll"
      inputs and running text ......... text   (dot only)
+     [data-cursor-mode=reticle] ...... reticle (SVG sight; e.g. the contact map)
    ========================================================================= */
 import { gsap } from 'gsap';
 
-type Mode = '' | 'disc' | 'label' | 'magnet' | 'explore' | 'soon' | 'scroll' | 'snap' | 'text';
+type Mode = '' | 'disc' | 'label' | 'magnet' | 'explore' | 'soon' | 'scroll' | 'snap' | 'text' | 'reticle';
 
 const EXPLORE = '.fm__link, .pn__link, a[href^="/divisions/"]:not(.btn)';
 const SNAP = '.ab__list li';

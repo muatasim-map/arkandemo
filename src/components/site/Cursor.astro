@@ -6,7 +6,9 @@
  */
 ---
 <div class="cur is-hidden" id="cur" aria-hidden="true" data-mode="" data-tone="night">
-  <span class="cur__ring"><span class="cur__label mono" id="cur-label"></span><i class="cur__tick"></i></span>
+  <span class="cur__ring"><span class="cur__label mono" id="cur-label"></span><i class="cur__tick"></i>
+    <svg class="cur__ret" viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" /><path d="M32 4v10M32 50v10M4 32h10M50 32h10" /><path class="cur__ret-x" d="M32 25v4M32 35v4M25 32h4M35 32h4" /><circle class="cur__ret-c" cx="32" cy="32" r="2.2" /></svg>
+  </span>
   <span class="cur__dot"></span>
 </div>
 <style is:global>
@@ -106,6 +108,16 @@
   .cur[data-mode='text'] .cur__ring { opacity: 0; scale: 0.6; }
 
   .cur.is-down .cur__ring { scale: 0.85; }
+
+  /* Reticle: an SVG sight over maps and schematics; it slowly turns. */
+  .cur__ret { display: none; position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; }
+  .cur__ret-x { stroke: var(--crimson); stroke-width: 2.4; }
+  .cur__ret-c { fill: var(--crimson); stroke: none; }
+  .cur[data-mode='reticle'] .cur__ring { width: 64px; height: 64px; background: none; box-shadow: none; }
+  .cur[data-mode='reticle'] .cur__ret { display: block; animation: cur-ret 6s linear infinite; }
+  .cur[data-mode='reticle'] .cur__dot { opacity: 0; }
+  .cur[data-mode='reticle'] .cur__label { opacity: 1; color: var(--c); translate: 0 3.1rem; font-size: 0.58rem; background: var(--night); color: #fff; padding: 0.3em 0.7em; border-radius: 999px; }
+  @keyframes cur-ret { to { rotate: 1turn; } }
   .cur.is-down .cur__dot { scale: 0.7; }
 
   html.cursor-on, html.cursor-on a, html.cursor-on button { cursor: none; }
