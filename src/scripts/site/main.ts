@@ -15,6 +15,7 @@ import { initHero } from './hero';
 import { initFilm } from './film';
 import { initBand } from './band';
 import { initReveals } from './reveals';
+import { initTrack } from './track';
 
 gsap.registerPlugin(ScrollTrigger, Flip, SplitText, DrawSVGPlugin);
 
@@ -72,7 +73,14 @@ async function boot() {
   root.classList.add('js-ready');
 
   const hero = initHero();
+  const track = initTrack((el) => {
+    const off = (document.getElementById('hd')?.offsetHeight ?? 76) * -1;
+    if (lenis) lenis.scrollTo(el, { offset: off, duration: 1.2 });
+    else window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + off, behavior: reduced() ? 'auto' : 'smooth' });
+  });
+  const hadIntro = root.classList.contains('intro-on');
   await runIntro();
+  track?.light(hadIntro);
   hero?.start();
   initFilm();
   initBand();

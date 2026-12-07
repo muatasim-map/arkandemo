@@ -1,0 +1,68 @@
+---
+/**
+ * Fuse scroll tracker (homepage, desktop only). A fuse runs down the left edge;
+ * the spark sits at the scroll position, the burnt part above, unlit below.
+ * Ticks mark the sections; the current section is named beside the spark.
+ * Lit by the intro; flares at the bottom. See src/scripts/site/track.ts.
+ * Hidden on phones (max-width: 860px).
+ */
+const STOPS = [
+  ['top', 'START'], ['clients', 'CLIENTS'], ['divisions', 'DIVISIONS'], ['about', 'ABOUT'],
+  ['enquire', 'CHECKLIST'], ['contact', 'QUOTE'], ['reach', 'CONTACT'],
+] as const;
+---
+<nav class="tr" id="tr" aria-label="Page sections">
+  <canvas class="tr__fx" id="tr-fx" aria-hidden="true"></canvas>
+  <ol class="tr__stops">
+    {STOPS.map(([id, label], i) => (
+      <li>
+        <a class="tr__tick" href={`#${id}`} data-sec={id} data-label={`${String(i + 1).padStart(2, '0')} · ${label}`} aria-label={label}></a>
+      </li>
+    ))}
+  </ol>
+  <p class="tr__label mono" id="tr-label" aria-hidden="true"></p>
+</nav>
+
+<style is:global>
+  .tr { position: fixed; inset: 0 auto 0 0; width: 64px; z-index: calc(var(--z-header) - 1); pointer-events: none; opacity: 0; transition: opacity 0.6s; }
+  html.js-ready .tr.is-lit { opacity: 1; }
+  .tr__fx { position: absolute; left: 0; top: 0; width: 64px; max-width: none; height: 100vh; display: block; }
+  .tr__stops { margin: 0; padding: 0; list-style: none; }
+  .tr__tick {
+    position: absolute;
+    left: 18px;
+    top: var(--y, 0);
+    width: 20px;
+    height: 14px;
+    margin-top: -7px;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .tr__tick::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 6px;
+    width: 12px;
+    height: 2px;
+    background: var(--tr-c, rgb(127 208 245 / 0.55));
+    transition: width 0.25s, background 0.25s;
+  }
+  .tr__tick:hover::before, .tr__tick:focus-visible::before { width: 18px; background: var(--crimson); }
+  .tr__tick.is-cur::before { background: var(--tr-hot, #ff8a3d); }
+  .tr__label {
+    position: absolute;
+    left: 46px;
+    top: var(--y, 0);
+    margin: -0.6em 0 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    color: var(--tr-t, var(--on-dark));
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .tr.is-moving .tr__label, .tr:hover .tr__label { opacity: 1; }
+  .tr[data-tone='day'] { --tr-c: rgb(14 22 38 / 0.45); --tr-t: var(--ink, #0e1626); }
+  @media (max-width: 860px) { .tr { display: none; } }
+</style>
