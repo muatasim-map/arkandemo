@@ -1,13 +1,15 @@
 ---
 /**
- * Division page: a placeholder, built to the homepage's system so it can be
- * finished later without restyling. Hero (verb + name + lede), the four
- * services with what each covers, then the way in and the next division.
+ * Division page. Hero: the verb rises and the division's own film clip plays
+ * once, wireframe to real (frames from the homepage divisions film; the still
+ * is the fallback). Then the four services with what each covers, the way in,
+ * and the next division. See src/scripts/site/division.ts.
  */
 import Site from '../../layouts/Site.astro';
 import { divisions } from '../../data/divisions';
 import { panels } from '../../data/home';
 import { siteUrl } from '../../data/company';
+import film from '../../data/film.json';
 
 export function getStaticPaths() {
   return divisions.map((d, i) => ({
@@ -18,6 +20,7 @@ export function getStaticPaths() {
 
 const { division: d, next } = Astro.props;
 const p = panels.find((x) => x.slug === d.slug)!;
+const stop = film.stops.find((x) => x.name === p.film);
 const dark = p.ground === 'navy' || p.ground === 'steel' || p.ground === 'ink';
 // Each verb's width in ems at wdth 125 / weight 800, so it can fill its column.
 const ratio: Record<string, number> = { Maintain: 6.09, Fabricate: 6.91, Supply: 4.77, Staff: 3.88, Move: 3.71 };
@@ -50,9 +53,10 @@ const schema = {
           <span class="dp__name">{d.name}</span>
         </h1>
         <p class="dp__lede">{d.lede}</p>
-        <p class="mono dp__draft"><i aria-hidden="true"></i>Placeholder page · full division page in production</p>
       </div>
-      <figure class="dp__media">
+      <figure class="dp__media" data-dp-film={stop ? JSON.stringify({ d: stop.d, m: stop.m }) : undefined}>
+        <canvas class="dp__film" aria-hidden="true"></canvas>
+        <i class="dp__scan" aria-hidden="true"></i>
         <img src={p.image} alt={p.imageAlt} width="1280" height="720" style={`object-position:${p.focus}`} decoding="async" />
       </figure>
     </div>
@@ -137,11 +141,15 @@ const schema = {
   .dp__name { font-size: var(--t-h3); font-weight: 600; font-stretch: 86%; color: var(--line); }
   .dp--paper .dp__name { color: var(--steel); }
   .dp__lede { font-size: var(--t-lede); color: var(--fg2); max-width: 30rem; line-height: 1.4; }
-  .dp__draft { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--fg2); }
-  .dp__draft i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--crimson); }
 
   .dp__media { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 0.25rem; background: var(--night); }
   .dp__media img { width: 100%; height: 100%; object-fit: cover; }
+  /* The film plays over the still; the still shows through if frames never load. */
+  .dp__film { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.4s; }
+  .dp__media.is-playing .dp__film { opacity: 1; }
+  .dp__media.is-playing img { visibility: hidden; }
+  /* A cyan scan line rides down the frame while the clip plays. */
+  .dp__scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--cyan); box-shadow: 0 0 18px var(--cyan); opacity: 0; }
 
   .dp-body { background: var(--paper); }
   .dp-body__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }

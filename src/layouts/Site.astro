@@ -9,6 +9,7 @@ import Header from '../components/site/Header.astro';
 import Footer from '../components/site/Footer.astro';
 import Cursor from '../components/site/Cursor.astro';
 import Float from '../components/site/Float.astro';
+import Transition from '../components/site/Transition.astro';
 import Consent from '../components/site/Consent.astro';
 import { company, siteUrl, contact } from '../data/company';
 
@@ -96,6 +97,7 @@ const graph = {
         var coarse = window.matchMedia('(pointer: coarse)').matches;
         d.classList.add(reduce ? 'motion-off' : 'motion-on');
         if (coarse) d.classList.add('is-touch');
+        try { if (!reduce && sessionStorage.getItem('arkan-pt') === '1') d.classList.add('pt-in'); } catch (e) {}
         var seen = false;
         try { seen = sessionStorage.getItem('arkan-intro') === '1'; } catch (e) {}
         if (intro && !reduce && !seen) {
@@ -111,6 +113,7 @@ const graph = {
   <body>
     <a class="skip" href="#main">Skip to content</a>
     {intro && <Intro />}
+    <Transition />
     <Cursor />
     <Header />
     <main id="main" tabindex="-1">

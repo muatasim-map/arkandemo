@@ -1,0 +1,16 @@
+---
+/**
+ * Page transition (MPA, no router): leaving, a night panel rises from the bottom
+ * with a cyan fuse line at its leading edge; arriving, the panel is already
+ * covering the page and lifts away upward. Lightweight and reduced-motion safe
+ * (src/scripts/site/transition.ts). The class `pt-in` is set before first paint.
+ */
+---
+<div class="pt" id="pt" aria-hidden="true"><i class="pt__line"></i></div>
+
+<style is:global>
+  .pt { position: fixed; inset: 0; z-index: 120; background: var(--night); transform: translateY(100%); pointer-events: none; will-change: transform; }
+  html.pt-in .pt { transform: translateY(0); pointer-events: auto; }
+  .pt__line { position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: var(--cyan); box-shadow: 0 0 22px var(--cyan), 0 0 6px var(--cyan-hi); }
+  html.motion-off .pt { display: none; }
+</style>

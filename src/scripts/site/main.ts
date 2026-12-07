@@ -16,6 +16,9 @@ import { initFilm } from './film';
 import { initBand } from './band';
 import { initReveals } from './reveals';
 import { initTrack } from './track';
+import { initDivision } from './division';
+import { initTransition } from './transition';
+import { initPolish } from './polish';
 
 gsap.registerPlugin(ScrollTrigger, Flip, SplitText, DrawSVGPlugin);
 
@@ -68,6 +71,7 @@ async function boot() {
   initMenu();
   initToasts();
   initAnchors();
+  initTransition();
   initCursor();
   await initSmooth();
   root.classList.add('js-ready');
@@ -83,6 +87,8 @@ async function boot() {
   track?.light(hadIntro);
   hero?.start();
   initFilm();
+  initDivision();
+  initPolish();
   initBand();
   initReveals();
 
