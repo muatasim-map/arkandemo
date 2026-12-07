@@ -64,15 +64,31 @@ import { company, contact, nav2 } from '../../data/company';
     content: '';
     position: absolute;
     inset: 0;
-    background: rgb(5 10 18 / 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    /* Light frosted glass: the section below shows through, softly. */
+    background: rgb(5 10 18 / 0.45);
+    backdrop-filter: blur(10px) saturate(1.4);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4);
     opacity: 0;
     transition: opacity var(--t-ui) var(--ease-out), background-color var(--t-ui) var(--ease-out);
     pointer-events: none;
   }
-  .hd[data-tone='day']::before { background: rgb(243 241 236 / 0.82); }
+  .hd[data-tone='day']::before { background: rgb(243 241 236 / 0.55); }
   .hd.is-stuck::before { opacity: 1; }
+  /* Hairline bottom edge once the glass is on. */
+  .hd::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: rgb(127 208 245 / 0.18);
+    opacity: 0;
+    transition: opacity var(--t-ui) var(--ease-out), background-color var(--t-ui) var(--ease-out);
+    pointer-events: none;
+  }
+  .hd[data-tone='day']::after { background: rgb(14 22 38 / 0.12); }
+  .hd.is-stuck::after { opacity: 1; }
   html.menu-open .hd::before { opacity: 1; background: var(--night); }
   .hd__bar {
     position: relative;
@@ -111,8 +127,44 @@ import { company, contact, nav2 } from '../../data/company';
   .hd__burger[aria-expanded='true'] i:first-of-type { transform: translateY(3.75px) rotate(45deg); }
   .hd__burger[aria-expanded='true'] i:last-of-type { transform: translateY(-3.75px) rotate(-45deg); }
 
-  .hd__progress { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; }
-  .hd__progress i { display: block; height: 100%; background: var(--cyan); transform: scaleX(0); transform-origin: 0 50%; }
+  /* Scroll progress. Desktop: hidden (the fuse tracker shows progress).
+     Phones: a small fuse: crimson unburnt, ember burnt, a spark at the tip. --p is 0..1. */
+  .hd__progress { display: none; }
+  @media (max-width: 860px) {
+    .hd__progress {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      z-index: 1;
+      background: rgb(206 10 38 / 0.5);
+      opacity: 0;
+      transition: opacity var(--t-ui) var(--ease-out);
+    }
+    .hd.is-stuck .hd__progress { opacity: 1; }
+    .hd__progress i {
+      position: relative;
+      display: block;
+      height: 100%;
+      width: calc(var(--p, 0) * 100%);
+      background: linear-gradient(to right, #3a2a26, #b8461c 60%, #ff7a2a);
+    }
+    .hd__progress i::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: -2px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff1d6;
+      box-shadow: 0 0 8px 2px rgb(255 122 42 / 0.85);
+    }
+    html.motion-on .hd__progress i::after { animation: hd-spark 0.5s steps(3) infinite; }
+    @keyframes hd-spark { 50% { box-shadow: 0 0 12px 3px rgb(255 150 60 / 0.95); } }
+  }
 
   .hd__menu {
     position: fixed;

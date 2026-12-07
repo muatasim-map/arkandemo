@@ -6,7 +6,13 @@ export function initHeader() {
   if (!hd) return;
   const toned = () => Array.from(document.querySelectorAll<HTMLElement>('main [data-tone], footer[data-tone]'));
   let sections = toned();
-  const setBar = bar ? gsap.quickSetter(bar, 'scaleX') : null;
+  // Phone fuse: the burnt length is --p on the track (see Header.astro).
+  const track = bar?.parentElement;
+  let lastP = -1;
+  const setBar = track ? (p: number) => {
+    const v = Math.round(p * 1000) / 1000;
+    if (v !== lastP) { lastP = v; track.style.setProperty('--p', String(v)); }
+  } : null;
 
   const tick = () => {
     const y = scrollY;
