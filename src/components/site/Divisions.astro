@@ -1,0 +1,206 @@
+---
+/**
+ * The five divisions as one film. A pinned canvas scrubs through five stops;
+ * at each the plant's cyan blueprint becomes the real thing, the division's
+ * copy reads over it, and a light sweep carries on to the next stop.
+ *
+ * Without motion (reduced motion or no JS) each stop is a plain block over
+ * its final frame, so the copy never depends on the film.
+ */
+import { divisions } from '../../data/divisions';
+import { panels } from '../../data/home';
+
+const stops = panels.map((p) => ({ p, d: divisions.find((x) => x.slug === p.slug)! }));
+---
+<section class="dv" id="divisions" aria-labelledby="dv-h">
+  <div class="dv__head wrap section" data-tone="day">
+    <p class="mono eyebrow" data-rise>Five divisions · twenty services</p>
+    <h2 class="h2" id="dv-h" data-split>One contractor for the <em>whole</em> stoppage.</h2>
+    <p class="lede" data-rise>
+      Maintenance, fabrication, procurement, manpower and logistics are usually bought from five
+      different companies. At Arkan they are five divisions of one.
+    </p>
+  </div>
+
+  <div class="fm" id="film" data-tone="night">
+    <div class="fm__stage" id="fm-stage">
+      <canvas class="fm__canvas" id="fm-canvas" aria-hidden="true"></canvas>
+      <div class="fm__shade" aria-hidden="true"></div>
+
+      {stops.map(({ p, d }, i) => (
+        <article class="fm__stop" data-stop={i} aria-labelledby={`fm-${i}`}>
+          <picture class="fm__still">
+            <source media="(max-width: 860px)" srcset={`/divisions/film/still/${p.film}-m.webp`} />
+            <img src={p.image} alt={p.imageAlt} width="1600" height="900" loading="lazy" decoding="async" />
+          </picture>
+          <div class="fm__text">
+            <p class="mono fm__idx"><span>{d.index}</span> / 05 · {d.short}</p>
+            <h3 class="fm__verb" id={`fm-${i}`}>
+              <span class="fm__mask"><span class="fm__verb-w">{p.verb}</span></span>
+              <span class="fm__mask"><span class="fm__name">{d.name}</span></span>
+            </h3>
+            <p class="fm__lede">{d.lede}</p>
+            <ul class="fm__svc">
+              {d.services.map((s, k) => (
+                <li style={`--k:${k}`}><span class="mono">{d.index}.{k + 1}</span>{s.name}</li>
+              ))}
+            </ul>
+            <a class="fm__link" href={`/divisions/${d.slug}/`}>
+              <span class="roll"><span>Explore the division</span><span aria-hidden="true">Explore the division</span></span>
+              <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
+            </a>
+          </div>
+        </article>
+      ))}
+
+      <nav class="fm__rail" aria-label="Divisions">
+        <ol>
+          {stops.map(({ d }, i) => (
+            <li><button type="button" data-go={i}><span class="mono">{d.index}</span><b>{d.short}</b></button></li>
+          ))}
+        </ol>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .dv__head { display: grid; gap: 1.5rem; background: var(--paper); padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .dv__head .h2 { max-width: 16ch; }
+
+  /* ---- Static layout: no JS or reduced motion ---------------------------- */
+  .fm { background: #050a12; color: var(--on-dark); }
+  .fm__canvas, .fm__rail, .fm__shade { display: none; }
+  .fm__stop { position: relative; min-height: 100svh; display: flex; align-items: center; overflow: hidden; }
+  .fm__still, .fm__still img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .fm__still img { object-fit: cover; object-position: 65% 50%; }
+  .fm__stop::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, rgb(5 10 18 / 0.92) 0%, rgb(5 10 18 / 0.78) 38%, rgb(5 10 18 / 0) 72%);
+  }
+
+  .fm__text {
+    position: relative;
+    z-index: 2;
+    container-type: inline-size;
+    width: min(38rem, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.8rem, 1.4vw, 1.25rem);
+    padding: calc(var(--header-h) + 1.5rem) var(--gutter) 3rem;
+  }
+  .fm__idx { color: var(--on-dark-2); }
+  .fm__idx span { color: var(--cyan-hi); }
+  .fm__verb { margin: 0; display: grid; gap: 0.5rem; }
+  .fm__mask { display: block; overflow: hidden; padding-bottom: 0.06em; }
+  .fm__verb-w {
+    display: block;
+    white-space: nowrap;
+    font-size: min(clamp(3.2rem, 8vw, 8.5rem), 12cqi);
+    font-weight: 800;
+    font-stretch: 125%;
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+  }
+  .fm__name { display: block; font-size: var(--t-h3); font-weight: 600; font-stretch: 86%; letter-spacing: -0.01em; color: var(--cyan-hi); }
+  .fm__lede { color: var(--on-dark-2); max-width: 30rem; }
+  .fm__svc { display: grid; max-width: 32rem; }
+  .fm__svc li {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.55rem;
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+    font-weight: 500;
+  }
+  .fm__svc li:last-child { border-bottom: 1px solid rgb(255 255 255 / 0.16); }
+  .fm__svc .mono { color: var(--on-dark-2); font-size: 0.62rem; min-width: 2.5rem; }
+  .fm__link { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; margin-top: 0.4rem; width: fit-content; }
+
+  /* ---- Film: pinned stage, copy overlaid per stop -------------------------- */
+  html.motion-on .fm__stage { position: relative; height: 100svh; overflow: hidden; }
+  html.motion-on .fm__canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  html.motion-on .fm__still { display: none; }
+  html.motion-on .fm__shade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgb(5 10 18 / 0.9) 0%, rgb(5 10 18 / 0.62) 34%, rgb(5 10 18 / 0) 62%);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  html.motion-on .fm.has-copy .fm__shade { opacity: 1; }
+  html.motion-on .fm__stop { position: absolute; inset: 0; min-height: 0; pointer-events: none; }
+  html.motion-on .fm__stop::before { display: none; }
+  html.motion-on .fm__stop.is-on { pointer-events: auto; }
+
+  /* Copy enters line by line, and leaves faster than it came. */
+  html.motion-on .fm__idx,
+  html.motion-on .fm__lede,
+  html.motion-on .fm__svc li,
+  html.motion-on .fm__link {
+    opacity: 0;
+    transform: translateY(1rem);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  html.motion-on .fm__verb-w,
+  html.motion-on .fm__name { transform: translateY(105%); transition: transform 0.4s cubic-bezier(0.7, 0, 0.84, 0); }
+  html.motion-on .fm__stop.is-on .fm__verb-w,
+  html.motion-on .fm__stop.is-on .fm__name { transform: none; transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+  html.motion-on .fm__stop.is-on .fm__name { transition-delay: 0.08s; }
+  html.motion-on .fm__stop.is-on .fm__idx,
+  html.motion-on .fm__stop.is-on .fm__lede,
+  html.motion-on .fm__stop.is-on .fm__svc li,
+  html.motion-on .fm__stop.is-on .fm__link {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  html.motion-on .fm__stop.is-on .fm__lede { transition-delay: 0.18s; }
+  html.motion-on .fm__stop.is-on .fm__svc li { transition-delay: calc(0.24s + var(--k) * 0.06s); }
+  html.motion-on .fm__stop.is-on .fm__link { transition-delay: 0.5s; }
+
+  /* Progress rail */
+  html.motion-on .fm__rail { display: block; position: absolute; z-index: 3; right: var(--gutter); top: 50%; transform: translateY(-50%); }
+  .fm__rail ol { display: grid; gap: 0.35rem; }
+  .fm__rail button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.7rem;
+    padding: 0.35rem 0;
+    color: rgb(255 255 255 / 0.5);
+    font: inherit;
+    transition: color 0.3s ease;
+  }
+  .fm__rail b { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0; transform: translateX(6px); transition: opacity 0.3s ease, transform 0.3s ease; }
+  .fm__rail .mono { font-size: 0.66rem; }
+  .fm__rail button::after { content: ''; width: 1.6rem; height: 2px; background: currentColor; transform-origin: right; transform: scaleX(0.45); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  .fm__rail button:hover, .fm__rail button:focus-visible, .fm__rail button.is-on { color: #fff; }
+  .fm__rail button:hover b, .fm__rail button:focus-visible b, .fm__rail button.is-on b { opacity: 1; transform: none; }
+  .fm__rail button.is-on::after { transform: none; background: var(--cyan-hi); }
+
+
+  @media (max-width: 860px) {
+    .fm__stop { align-items: flex-end; }
+    .fm__stop::before { background: linear-gradient(0deg, rgb(5 10 18 / 0.94) 0%, rgb(5 10 18 / 0.8) 45%, rgb(5 10 18 / 0) 75%); }
+    html.motion-on .fm__shade { background: linear-gradient(0deg, rgb(5 10 18 / 0.94) 0%, rgb(5 10 18 / 0.78) 42%, rgb(5 10 18 / 0) 70%); }
+    .fm__text { padding: 0 var(--gutter) 2.6rem; gap: 0.6rem; }
+    .fm__verb-w { font-size: min(clamp(2.8rem, 17vw, 5.5rem), 12cqi); }
+    .fm__lede { display: none; }
+    .fm__svc li { padding-block: 0.35rem; font-size: var(--t-small); }
+    html.motion-on .fm__rail { top: calc(var(--header-h) + 1rem); transform: none; }
+    html.motion-on .fm__rail ol { display: flex; gap: 0.5rem; }
+    .fm__rail b { display: none; }
+    .fm__rail button { flex-direction: column-reverse; gap: 0.3rem; padding: 0.2rem; }
+    .fm__rail button::after { width: 1.2rem; transform-origin: center; }
+  }
+  @media (max-width: 860px) and (min-height: 780px) {
+    .fm__lede { display: block; font-size: var(--t-small); }
+  }
+</style>

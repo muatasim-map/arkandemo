@@ -1,0 +1,61 @@
+---
+import { checklist } from '../../data/home';
+import { contact } from '../../data/company';
+
+// Send RFQ opens the visitor's own mail app with the five headings filled in.
+// Nothing is sent by the site, so nothing claims an enquiry was delivered.
+const body = checklist.map((c) => `${c.k}:`).join('\n\n') + '\n';
+const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for quotation')}&body=${encodeURIComponent(body)}`;
+---
+<section class="ck section" id="enquire" data-tone="day" aria-labelledby="ck-h">
+  <div class="wrap ck__grid">
+    <div class="ck__head">
+      <p class="mono eyebrow" data-rise>Request a quote</p>
+      <h2 class="h2" id="ck-h" data-split>Send us five things. <em>We take it from there.</em></h2>
+      <div class="ck__acts" data-rise>
+        <a class="btn" href={rfq}>
+          <span class="roll"><span>Send RFQ</span><span aria-hidden="true">Send RFQ</span></span>
+          <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
+        </a>
+        <button class="btn btn--ghost" type="button" data-todo="Company profile download">
+          <span class="roll"><span>Download company profile</span><span aria-hidden="true">Download company profile</span></span>
+          <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v10M4 8l4 4 4-4M2 14h12" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+      </div>
+    </div>
+    <ol class="ck__list">
+      {checklist.map((c, i) => (
+        <li data-rise>
+          <span class="ck__n">{String(i + 1).padStart(2, '0')}</span>
+          <span class="ck__k">{c.k}</span>
+          <span class="ck__v">{c.v}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .ck { background: var(--paper-2); }
+  .ck__grid { display: grid; gap: clamp(2.5rem, 5vw, 5rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; }
+  .ck__head { display: grid; gap: 1.5rem; position: sticky; top: calc(var(--header-h) + 2rem); }
+  .ck__acts { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+  .ck__list li {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 0.7fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: clamp(1.25rem, 2.4vw, 2rem);
+    border-top: 1px solid var(--rule);
+  }
+  .ck__list li:last-child { border-bottom: 1px solid var(--rule); }
+  .ck__n { font-size: clamp(2rem, 3.6vw, 3.4rem); font-weight: 300; font-stretch: 125%; color: var(--steel); line-height: 1; letter-spacing: -0.04em; }
+  .ck__k { font-size: var(--t-h3); font-weight: 700; font-stretch: 84%; }
+  .ck__v { color: var(--ink-2); }
+  @media (max-width: 900px) {
+    .ck__grid { grid-template-columns: 1fr; }
+    .ck__head { position: static; }
+    .ck__list li { grid-template-columns: 3.25rem 1fr; }
+    .ck__v { grid-column: 2; }
+  }
+</style>

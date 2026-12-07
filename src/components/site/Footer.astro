@@ -1,0 +1,116 @@
+---
+/**
+ * The bookend: the plant from the hero returns, line running, behind a giant
+ * wordmark.
+ */
+import { company, contact, quality } from '../../data/company';
+import { divisions } from '../../data/divisions';
+const year = new Date().getFullYear();
+---
+<footer class="ft" data-tone="night">
+  <img class="ft__plant" src="/hero/running.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" />
+  <div class="ft__veil" aria-hidden="true"></div>
+
+  <div class="wrap ft__in">
+    <div class="ft__top">
+      <div class="ft__col ft__col--lead">
+        <p class="mono ft__label">The line is running</p>
+        <a class="ft__mail" href={`mailto:${contact.email}`}>
+          <span class="roll"><span>{contact.email}</span><span aria-hidden="true">{contact.email}</span></span>
+        </a>
+        <address class="ft__addr">
+          {contact.addressLines.map((l) => <span>{l}</span>)}
+        </address>
+      </div>
+
+      <nav class="ft__col" aria-label="Divisions">
+        <p class="mono ft__label">Divisions</p>
+        <ul>
+          {divisions.map((d) => (
+            <li><a href={`/divisions/${d.slug}/`}><span class="roll"><span>{d.name}</span><span aria-hidden="true">{d.name}</span></span></a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="ft__col">
+        <p class="mono ft__label">Company</p>
+        <ul>
+          <li><a href="/#about">About</a></li>
+          <li><a href="/#clients">Clients</a></li>
+          <li><a href="/#enquire">Request a Quote</a></li>
+          <li><button type="button" data-todo="Arabic version" class="ft__ar"><span class="ar" lang="ar">العربية</span></button></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ft__legal mono">
+      <span>© {year} {company.legalName}</span>
+      <span>{quality.iso}</span>
+    </div>
+  </div>
+
+  <p class="ft__word" aria-hidden="true">ARKAN</p>
+</footer>
+
+<style is:global>
+  .ft {
+    position: relative;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--on-dark);
+    padding-top: clamp(4rem, 9vw, 7rem);
+  }
+  .ft__plant {
+    position: absolute;
+    right: -6%;
+    top: 0;
+    width: min(1280px, 88%);
+    height: auto;
+    opacity: 0.42;
+  }
+  .ft__veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--night) 18%, rgb(5 10 18 / 0.35) 60%, rgb(5 10 18 / 0.75) 100%),
+      linear-gradient(0deg, var(--night) 22%, transparent 60%);
+  }
+  .ft__in { position: relative; z-index: 2; display: grid; gap: clamp(3rem, 6vw, 5rem); }
+  .ft__top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.6fr); gap: 2.5rem; }
+  .ft__label { color: var(--cyan); margin-bottom: 1.1rem; }
+  .ft__mail { display: inline-block; font-size: clamp(1.6rem, 3.4vw, 3.2rem); font-weight: 700; font-stretch: 84%; letter-spacing: -0.02em; line-height: 1.05; }
+  .ft__addr { display: grid; margin-top: 1.5rem; font-style: normal; color: var(--on-dark-2); line-height: 1.5; }
+  .ft__col ul { display: grid; gap: 0.5rem; }
+  .ft__col a, .ft__ar { color: var(--on-dark-2); transition: color var(--t-fast) var(--ease-out); }
+  .ft__col a:hover, .ft__ar:hover { color: var(--on-dark); }
+  .ft__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule-dark);
+    color: var(--on-dark-2);
+    font-size: 0.6rem;
+  }
+  .ft__word {
+    position: relative;
+    z-index: 1;
+    margin-top: 1rem;
+    /* Fills the width: the word measures 4.49em at this stretch and tracking. */
+    font-size: calc((100vw - 2 * var(--gutter)) / 4.55);
+    font-weight: 900;
+    font-stretch: 125%;
+    line-height: 0.74;
+    letter-spacing: -0.06em;
+    text-align: center;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(127 208 245 / 0.45);
+    transform: translateY(14%);
+    user-select: none;
+    white-space: nowrap;
+  }
+  @media (max-width: 860px) {
+    .ft__top { grid-template-columns: 1fr 1fr; }
+    .ft__col--lead { grid-column: 1 / -1; }
+    .ft__plant { width: 150%; right: -40%; top: 4rem; }
+  }
+</style>

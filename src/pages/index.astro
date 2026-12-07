@@ -1,0 +1,36 @@
+---
+import Site from '../layouts/Site.astro';
+import Hero from '../components/site/Hero.astro';
+import Clients from '../components/site/Clients.astro';
+import Divisions from '../components/site/Divisions.astro';
+import About from '../components/site/About.astro';
+import Checklist from '../components/site/Checklist.astro';
+import Band from '../components/site/Band.astro';
+import { divisions } from '../data/divisions';
+import { siteUrl } from '../data/company';
+
+const schema = {
+  '@type': 'ItemList',
+  '@id': `${siteUrl}/#divisions`,
+  name: 'Arkan Saudi business divisions',
+  itemListElement: divisions.map((d, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: d.name,
+    url: `${siteUrl}/divisions/${d.slug}/`,
+  })),
+};
+---
+<Site
+  title="Operation, maintenance and industrial services in Saudi Arabia"
+  description="Arkan Al Tessa: operation and maintenance, fabrication, industrial procurement, manpower and logistics for industrial plants in Saudi Arabia. Based in Al Jubail."
+  path="/"
+  schema={schema}
+>
+  <Hero />
+  <Clients />
+  <Divisions />
+  <About />
+  <Checklist />
+  <Band />
+</Site>

@@ -1,0 +1,65 @@
+---
+/**
+ * Intro: the official logo on navy for about a second, then it flies into
+ * the header (Flip) while the shutter lifts. Once per session, skippable,
+ * never under reduced motion. See src/scripts/site/intro.ts.
+ */
+---
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro__shutter" id="intro-shutter"></div>
+  <div class="intro__in">
+    <img
+      class="intro__logo"
+      id="intro-logo"
+      src="/brand/arkan-logo-light-664.webp"
+      width="664"
+      height="360"
+      alt=""
+      decoding="async"
+      fetchpriority="high"
+    />
+    <span class="intro__bar"><i id="intro-bar"></i></span>
+  </div>
+  <span class="intro__skip mono">Click or press any key to skip</span>
+</div>
+
+<style is:global>
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-intro);
+    display: none;
+    place-items: center;
+    color: var(--on-dark-2);
+  }
+  .intro__shutter { position: absolute; inset: 0; background: var(--night); }
+  .intro__in { position: relative; }
+  html.intro-on .intro { display: grid; }
+  html.intro-on, html.intro-on body { overflow: hidden; }
+  .intro__in { display: grid; justify-items: center; gap: 2rem; }
+  .intro__logo { width: clamp(190px, 22vw, 300px); height: auto; }
+  .intro__bar {
+    display: block;
+    width: clamp(160px, 16vw, 220px);
+    height: 1px;
+    background: rgb(255 255 255 / 0.12);
+    overflow: hidden;
+  }
+  .intro__bar i {
+    display: block;
+    height: 100%;
+    background: var(--cyan);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .intro__skip {
+    position: absolute;
+    bottom: 1.75rem;
+    left: 0;
+    right: 0;
+    text-align: center;
+    opacity: 0.55;
+  }
+  /* The header logo waits for the intro logo to land on it. */
+  html.intro-on .hd__brand { visibility: hidden; }
+</style>

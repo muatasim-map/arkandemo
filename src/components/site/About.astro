@@ -1,0 +1,174 @@
+---
+import { existsSync } from 'node:fs';
+import { company, quality, sectors } from '../../data/company';
+
+// Arkan's own Vision 2030 mark, used unaltered. Until the file is supplied a
+// marked placeholder holds its place, so the layout is final either way.
+const VISION_LOGO = ['/brand/vision-2030.svg', '/brand/vision-2030.png'].find((f) =>
+  existsSync(new URL(`../../../public${f}`, import.meta.url)),
+);
+const hasLogo = !!VISION_LOGO;
+---
+<section class="ab section" id="about" data-tone="day" aria-labelledby="ab-h">
+  <div class="wrap ab__grid">
+    <p class="mono eyebrow" data-rise>About Arkan</p>
+    <h2 class="ab__statement" id="ab-h" data-fill>{company.about}</h2>
+
+    <div class="ab__sectors">
+      <p class="mono ab__label" data-rise>Sectors we serve</p>
+      <ol class="ab__list">
+        {sectors.map((s, i) => (
+          <li data-rise><span class="mono">{String(i + 1).padStart(2, '0')}</span><span class="ab__sector">{s}</span></li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="ab__cred" data-rise>
+      <div class="ab__vision">
+        <div class="ab__vision-logo">
+          {hasLogo
+            ? <img src={VISION_LOGO} alt="Saudi Vision 2030" width="469" height="315" decoding="async" />
+            : <span class="ab__cred-ph mono">Vision 2030 logo<br />(awaiting Arkan's file)</span>}
+        </div>
+        <div class="ab__vision-copy">
+          <p class="mono ab__cred-k">National vision</p>
+          <p class="ab__vision-line">{quality.vision}.</p>
+          <p class="ab__vision-sub">Operation, maintenance and industrial services across the six sectors above.</p>
+        </div>
+      </div>
+      <div class="ab__iso">
+        <p class="mono ab__cred-k">Quality</p>
+        <p class="ab__iso-v">{quality.iso}.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .ab { background: var(--paper); }
+  .ab__grid { display: grid; gap: clamp(2rem, 4vw, 3.5rem); }
+  .ab__statement {
+    font-size: clamp(1.9rem, 3.9vw, 4rem);
+    font-weight: 500;
+    font-stretch: 88%;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    max-width: 24ch;
+    text-wrap: balance;
+  }
+  .ab__sectors { display: grid; gap: 1.25rem; }
+  .ab__label { color: var(--ink-3); }
+  .ab__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+  .ab__list li {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 2.5rem;
+    align-content: space-between;
+    min-height: clamp(8rem, 14vw, 12rem);
+    padding: 1rem 1.25rem 1.25rem;
+    border-bottom: 1px solid var(--rule);
+    transition: color var(--t-ui) var(--ease-out);
+  }
+  .ab__list li:not(:nth-child(3n)) { border-right: 1px solid var(--rule); }
+  /* Hover: a navy fill rises from the rule. */
+  .ab__list li::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--navy);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+    transition: transform 420ms var(--ease-out);
+  }
+  .ab__list .mono { color: var(--steel); transition: color var(--t-ui) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .ab__list li:hover { color: var(--on-dark); }
+    .ab__list li:hover::before { transform: scaleY(1); }
+    .ab__list li:hover .mono { color: var(--cyan); }
+  }
+  .ab__sector { font-size: var(--t-h3); font-weight: 700; font-stretch: 84%; line-height: 1.02; letter-spacing: -0.01em; }
+  /* Credentials: Vision 2030 as a feature panel, ISO beside it. */
+  .ab__cred {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+    gap: clamp(1rem, 1.6vw, 1.5rem);
+    margin-top: clamp(1rem, 3vw, 2.5rem);
+  }
+  .ab__vision {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.75rem, 4vw, 4.5rem);
+    padding: clamp(2rem, 4.5vw, 4.5rem);
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--ink);
+  }
+  .ab__vision-logo {
+    display: grid;
+    place-items: center;
+    width: clamp(11rem, 22vw, 21rem);
+    aspect-ratio: 469 / 315;
+  }
+  .ab__vision-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .ab__cred-ph {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 1px dashed var(--ink-3);
+    color: var(--ink-3);
+    font-size: 0.6rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .ab__vision-copy { display: grid; gap: clamp(0.8rem, 1.4vw, 1.2rem); }
+  .ab__cred-k { color: var(--steel); font-size: 0.66rem; }
+  .ab__vision-line {
+    font-size: clamp(2rem, 4.2vw, 4.25rem);
+    font-weight: 700;
+    font-stretch: 86%;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .ab__vision-sub { color: var(--ink-2); max-width: 34ch; font-size: var(--t-body); }
+  .ab__iso {
+    display: grid;
+    align-content: end;
+    gap: 0.75rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    background: var(--navy);
+    color: var(--on-dark);
+  }
+  .ab__iso .ab__cred-k { color: var(--cyan-hi); }
+  .ab__iso-v { font-size: clamp(1.2rem, 1.7vw, 1.6rem); font-weight: 600; font-stretch: 88%; line-height: 1.2; }
+
+  /* Entrance: the panel wipes open, the mark settles, the line rises. */
+  .ab__cred[data-rise] { transform: none !important; opacity: 1 !important; }
+  .ab__vision, .ab__iso { transition: clip-path 1.3s var(--ease-out); clip-path: inset(0); }
+  .ab__vision-logo, .ab__vision-copy > * { transition: opacity 1s var(--ease-out), transform 1.2s var(--ease-out); }
+  html.motion-on.js-ready .ab__cred:not(.is-in) .ab__vision { clip-path: inset(0 100% 0 0); }
+  html.motion-on.js-ready .ab__cred:not(.is-in) .ab__iso { clip-path: inset(100% 0 0 0); }
+  html.motion-on.js-ready .ab__cred:not(.is-in) .ab__vision-logo { opacity: 0; transform: scale(0.92); }
+  html.motion-on.js-ready .ab__cred:not(.is-in) .ab__vision-copy > * { opacity: 0; transform: translateY(1.25rem); }
+  .ab__cred.is-in .ab__iso { transition-delay: 0.25s; }
+  .ab__cred.is-in .ab__vision-logo { transition-delay: 0.45s; }
+  .ab__cred.is-in .ab__vision-copy > :nth-child(1) { transition-delay: 0.6s; }
+  .ab__cred.is-in .ab__vision-copy > :nth-child(2) { transition-delay: 0.7s; }
+  .ab__cred.is-in .ab__vision-copy > :nth-child(3) { transition-delay: 0.82s; }
+
+  @media (max-width: 1000px) {
+    .ab__cred { grid-template-columns: 1fr; }
+    .ab__iso { align-content: start; }
+  }
+  @media (max-width: 760px) {
+    .ab__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ab__list li { border-right: 0 !important; padding: 0.85rem 0.9rem 1rem; min-height: 6.5rem; }
+    .ab__list li:nth-child(odd) { border-right: 1px solid var(--rule) !important; }
+    .ab__vision { grid-template-columns: 1fr; }
+    .ab__vision-logo { width: 12rem; }
+  }
+</style>

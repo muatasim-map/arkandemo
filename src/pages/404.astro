@@ -1,0 +1,74 @@
+---
+/** Not found: the stoppage story's one-liner, and the five ways back in. */
+import Site from '../layouts/Site.astro';
+import { divisions } from '../data/divisions';
+---
+<Site title="Page not found" description="That page is not here. Every division is one click away." path="/404/" intro={false}>
+  <section class="nf" data-tone="night" aria-labelledby="nf-h">
+    <img class="nf__bg" src="/hero/running.webp" alt="" width="1280" height="720" decoding="async" />
+    <div class="nf__veil" aria-hidden="true"></div>
+    <div class="wrap nf__in">
+      <p class="mono nf__code"><i aria-hidden="true"></i>Error 404 · no such page</p>
+      <h1 class="nf__h" id="nf-h">This line <em>is down.</em></h1>
+      <p class="nf__lede">The page you asked for does not exist or has moved. Everything Arkan does is one click away.</p>
+      <ul class="nf__links">
+        {divisions.map((d) => (
+          <li>
+            <a href={`/divisions/${d.slug}/`}>
+              <span class="mono">{d.index}</span>
+              <span class="roll"><span>{d.name}</span><span aria-hidden="true">{d.name}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="btn btn--signal" href="/">
+        <span class="roll"><span>Back to the homepage</span><span aria-hidden="true">Back to the homepage</span></span>
+        <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
+      </a>
+    </div>
+  </section>
+</Site>
+
+<style>
+  .nf {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--on-dark);
+    padding: calc(var(--header-h) + 3rem) 0 clamp(2.5rem, 6vh, 4rem);
+  }
+  .nf__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; opacity: 0.5; }
+  .nf__veil {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(0deg, rgb(5 10 18 / 0.95) 0%, rgb(5 10 18 / 0.55) 55%, rgb(5 10 18 / 0.2) 100%),
+      linear-gradient(90deg, rgb(5 10 18 / 0.8) 0%, transparent 60%);
+  }
+  .nf__in { position: relative; display: grid; gap: clamp(1.25rem, 2.4vw, 2rem); justify-items: start; }
+  .nf__code { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--on-dark-2); }
+  .nf__code i { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--crimson); box-shadow: 0 0 0 0 rgb(206 10 38 / 0.6); animation: nf-pulse 1.8s var(--ease-out) infinite; }
+  @keyframes nf-pulse { to { box-shadow: 0 0 0 0.6rem rgb(206 10 38 / 0); } }
+  .nf__h {
+    font-size: var(--t-mega);
+    font-weight: 800;
+    font-stretch: 72%;
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+  }
+  .nf__h em { display: block; font-style: normal; font-weight: 300; font-stretch: 125%; letter-spacing: -0.05em; color: var(--cyan); }
+  .nf__lede { max-width: 34rem; font-size: var(--t-lede); color: var(--on-dark-2); line-height: 1.4; }
+  .nf__links { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); width: 100%; border-top: 1px solid var(--rule-dark); }
+  .nf__links a {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 1rem 1rem 1rem 0;
+    border-bottom: 1px solid var(--rule-dark);
+    font-weight: 600;
+  }
+  .nf__links .mono { color: var(--cyan); }
+</style>

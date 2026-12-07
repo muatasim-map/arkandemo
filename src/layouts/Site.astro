@@ -1,0 +1,123 @@
+---
+/**
+ * Layout for the redesigned site (v2): light-first, Archivo, the intro
+ * that hands the logo to the header, and the bookend footer.
+ */
+import '../styles/site.css';
+import Intro from '../components/site/Intro.astro';
+import Header from '../components/site/Header.astro';
+import Footer from '../components/site/Footer.astro';
+import Cursor from '../components/site/Cursor.astro';
+import { company, siteUrl, contact } from '../data/company';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  schema?: Record<string, unknown>;
+  intro?: boolean;
+}
+
+const { title, description, path, schema, intro = true } = Astro.props;
+const here = path ?? Astro.url.pathname;
+const canonical = new URL(here, siteUrl).toString();
+const fullTitle = here === '/' ? `${company.name} | ${title}` : `${title} | ${company.name}`;
+const ogImage = new URL('/og.png', siteUrl).toString();
+
+const org: Record<string, unknown> = {
+  '@type': 'Organization',
+  '@id': `${siteUrl}/#organization`,
+  name: company.name,
+  legalName: company.legalName,
+  alternateName: company.nameAr,
+  url: siteUrl + '/',
+  logo: new URL('/brand/arkan-logo-ink-664.png', siteUrl).toString(),
+  description: company.descriptor,
+  areaServed: { '@type': 'Country', name: company.country },
+};
+if (contact.email) org.email = contact.email;
+if (contact.phone) org.telephone = contact.phone;
+if (contact.address) {
+  org.address = {
+    '@type': 'PostalAddress',
+    streetAddress: 'Madinah Al Munawarah St.',
+    addressLocality: 'Al Jubail',
+    postalCode: '35514',
+    addressRegion: 'Eastern Province',
+    addressCountry: 'SA',
+  };
+}
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    org,
+    { '@type': 'WebSite', '@id': `${siteUrl}/#website`, url: siteUrl + '/', name: company.name, publisher: { '@id': `${siteUrl}/#organization` }, inLanguage: 'en' },
+    ...(schema ? [schema] : []),
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#050a12" />
+    <link rel="preload" href="/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/plex-mono-500.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="format-detection" content="telephone=no" />
+    <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+
+    <script is:inline define:vars={{ intro }}>
+      // Decide motion before first paint. Only the user's reduced-motion
+      // setting turns motion off; CPU core count no longer does.
+      (function () {
+        var d = document.documentElement;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var coarse = window.matchMedia('(pointer: coarse)').matches;
+        d.classList.add(reduce ? 'motion-off' : 'motion-on');
+        if (coarse) d.classList.add('is-touch');
+        var seen = false;
+        try { seen = sessionStorage.getItem('arkan-intro') === '1'; } catch (e) {}
+        if (intro && !reduce && !seen) {
+          d.classList.add('intro-on');
+          // Safety: never let the intro hold the page if the script fails.
+          setTimeout(function () { d.classList.remove('intro-on'); d.classList.add('intro-done'); }, 4500);
+        } else {
+          d.classList.add('intro-done');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    {intro && <Intro />}
+    <Cursor />
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+      import '../scripts/site/main.ts';
+    </script>
+  </body>
+</html>

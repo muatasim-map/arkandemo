@@ -1,0 +1,199 @@
+---
+/**
+ * Division page: a placeholder, built to the homepage's system so it can be
+ * finished later without restyling. Hero (verb + name + lede), the four
+ * services with what each covers, then the way in and the next division.
+ */
+import Site from '../../layouts/Site.astro';
+import { divisions } from '../../data/divisions';
+import { panels } from '../../data/home';
+import { siteUrl } from '../../data/company';
+
+export function getStaticPaths() {
+  return divisions.map((d, i) => ({
+    params: { slug: d.slug },
+    props: { division: d, next: divisions[(i + 1) % divisions.length] },
+  }));
+}
+
+const { division: d, next } = Astro.props;
+const p = panels.find((x) => x.slug === d.slug)!;
+const dark = p.ground === 'navy' || p.ground === 'steel' || p.ground === 'ink';
+// Each verb's width in ems at wdth 125 / weight 800, so it can fill its column.
+const ratio: Record<string, number> = { Maintain: 6.09, Fabricate: 6.91, Supply: 4.77, Staff: 3.88, Move: 3.71 };
+
+const schema = {
+  '@type': 'Service',
+  '@id': `${siteUrl}/divisions/${d.slug}/#service`,
+  name: d.name,
+  serviceType: d.name,
+  description: d.lede,
+  provider: { '@id': `${siteUrl}/#organization` },
+  areaServed: { '@type': 'Country', name: 'Saudi Arabia' },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: `${d.name} services`,
+    itemListElement: d.services.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: s.name, description: s.definition },
+    })),
+  },
+};
+---
+<Site title={d.name} description={`${d.lede} ${d.services.map((s) => s.name).join(', ')}.`} schema={schema} intro={false}>
+  <section class={`dp dp--${p.ground}`} data-tone={dark ? 'night' : 'day'} aria-labelledby="dp-h">
+    <div class="wrap dp__grid">
+      <div class="dp__text">
+        <p class="mono dp__idx"><a href="/#divisions">Divisions</a> <span>/</span> {d.index} · {d.short}</p>
+        <h1 class="dp__h" id="dp-h">
+          <span class="dp__verb" style={`--r:${ratio[p.verb] ?? 6}`} aria-hidden="true">{p.verb}</span>
+          <span class="dp__name">{d.name}</span>
+        </h1>
+        <p class="dp__lede">{d.lede}</p>
+        <p class="mono dp__draft"><i aria-hidden="true"></i>Placeholder page · full division page in production</p>
+      </div>
+      <figure class="dp__media">
+        <img src={p.image} alt={p.imageAlt} width="1280" height="720" style={`object-position:${p.focus}`} decoding="async" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="section dp-body" data-tone="day" aria-labelledby="dp-svc-h">
+    <div class="wrap dp-body__grid">
+      <div class="dp-body__intro">
+        <p class="mono eyebrow" data-rise>The division</p>
+        {d.body.map((b) => <p class="dp-body__p" data-rise>{b}</p>)}
+      </div>
+      <div>
+        <h2 class="mono dp-body__label" id="dp-svc-h">Four services</h2>
+        <ol class="dp-svc">
+          {d.services.map((s, k) => (
+            <li data-rise>
+              <span class="mono dp-svc__n">{d.index}.{k + 1}</span>
+              <h3 class="dp-svc__t">{s.name}</h3>
+              <p class="dp-svc__d">{s.definition}</p>
+              <ul class="dp-svc__c">
+                {s.covers.map((c) => <li>{c}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="dp-end" data-tone="night" aria-label="Next steps">
+    <div class="wrap dp-end__grid">
+      <div class="dp-end__ask">
+        <p class="mono eyebrow">Starting with this division</p>
+        <p class="dp-end__engage">{d.engage}</p>
+        <a class="btn btn--signal" href="/#enquire">
+          <span class="roll"><span>Request a Quote</span><span aria-hidden="true">Request a Quote</span></span>
+          <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
+        </a>
+      </div>
+      <a class="dp-end__next" href={`/divisions/${next.slug}/`}>
+        <span class="mono">Next division · {next.index}</span>
+        <span class="dp-end__next-t">{next.name}</span>
+        <svg class="dp-end__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg>
+      </a>
+    </div>
+  </section>
+</Site>
+
+<style>
+  .dp {
+    --g: var(--navy);
+    --fg: var(--on-dark);
+    --fg2: var(--on-dark-2);
+    --line: var(--cyan);
+    background: var(--g);
+    color: var(--fg);
+    padding: calc(var(--header-h) + clamp(2rem, 6vh, 4.5rem)) 0 clamp(2.5rem, 6vw, 5rem);
+  }
+  .dp--steel { --g: var(--steel); --fg2: #d6e2f0; --line: #bfe6fb; }
+  .dp--ink { --g: var(--ink-ground); }
+  .dp--paper, .dp--concrete { --fg: var(--ink); --fg2: var(--ink-2); --line: var(--steel); }
+  .dp--paper { --g: var(--paper-2); }
+  .dp--concrete { --g: var(--concrete); --line: #275788; }
+
+  .dp__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; }
+  .dp__text { display: grid; gap: clamp(1rem, 1.6vw, 1.4rem); container-type: inline-size; }
+  .dp__idx { color: var(--fg2); }
+  .dp__idx a { color: var(--line); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+  .dp__idx span { opacity: 0.5; }
+  .dp__h { display: grid; gap: 0.6rem; font-weight: inherit; }
+  .dp__verb {
+    display: block;
+    white-space: nowrap;
+    font-size: min(9.6rem, calc(100cqi / var(--r) - 0.5px));
+    font-weight: 800;
+    font-stretch: 125%;
+    font-variation-settings: 'wdth' 125;
+    line-height: 0.82;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+  }
+  .dp__name { font-size: var(--t-h3); font-weight: 600; font-stretch: 86%; color: var(--line); }
+  .dp--paper .dp__name { color: var(--steel); }
+  .dp__lede { font-size: var(--t-lede); color: var(--fg2); max-width: 30rem; line-height: 1.4; }
+  .dp__draft { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--fg2); }
+  .dp__draft i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--crimson); }
+
+  .dp__media { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 0.25rem; background: var(--night); }
+  .dp__media img { width: 100%; height: 100%; object-fit: cover; }
+
+  .dp-body { background: var(--paper); }
+  .dp-body__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .dp-body__intro { display: grid; gap: 1.25rem; position: sticky; top: calc(var(--header-h) + 2rem); }
+  .dp-body__p { color: var(--ink-2); font-size: var(--t-body); max-width: 34rem; text-wrap: pretty; }
+  .dp-body__label { color: var(--ink-3); margin-bottom: 1rem; }
+  .dp-svc > li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 0.4rem 1rem;
+    padding-block: clamp(1.4rem, 2.6vw, 2.2rem);
+    border-top: 1px solid var(--ink);
+  }
+  .dp-svc > li:last-child { border-bottom: 1px solid var(--rule); }
+  .dp-svc__n { color: var(--steel); grid-row: span 3; padding-top: 0.45rem; }
+  .dp-svc__t { font-size: var(--t-h3); font-weight: 700; font-stretch: 84%; line-height: 1.05; letter-spacing: -0.01em; }
+  .dp-svc__d { color: var(--ink-2); max-width: 38rem; }
+  .dp-svc__c { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+  .dp-svc__c li {
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--rule);
+    font-size: var(--t-small);
+    color: var(--ink-2);
+  }
+
+  .dp-end { background: var(--night); color: var(--on-dark); padding-block: clamp(4rem, 9vw, 7rem); }
+  .dp-end__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: end; }
+  .dp-end__ask { display: grid; gap: 1.25rem; justify-items: start; }
+  .dp-end__ask .eyebrow { color: var(--on-dark-2); }
+  .dp-end__engage { font-size: var(--t-lede); max-width: 32rem; line-height: 1.4; }
+  .dp-end__next {
+    display: grid;
+    gap: 0.6rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: 0.5rem;
+    box-shadow: inset 0 0 0 1px var(--rule-dark);
+    color: var(--on-dark-2);
+    transition: background-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out);
+  }
+  .dp-end__next-t { font-size: var(--t-h2); font-weight: 800; font-stretch: 78%; line-height: 0.95; letter-spacing: -0.02em; color: var(--on-dark); }
+  .dp-end__arrow { width: 2rem; height: 2rem; color: var(--cyan); transition: transform var(--t-ui) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .dp-end__next:hover { background: var(--navy); }
+    .dp-end__next:hover .dp-end__arrow { transform: translateX(0.4rem); }
+  }
+
+  @media (max-width: 860px) {
+    .dp__grid, .dp-body__grid, .dp-end__grid { grid-template-columns: 1fr; }
+    .dp__verb { font-size: min(6.5rem, calc(100cqi / var(--r) - 0.5px)); }
+    .dp-body__intro { position: static; }
+    .dp-svc > li { grid-template-columns: 1fr; }
+    .dp-svc__n { grid-row: auto; padding-top: 0; }
+  }
+</style>
