@@ -1,7 +1,8 @@
 ---
 /**
- * Intro: "Line goes live". A stopped line is commissioned (readouts, counter),
- * turns from crimson to cyan, and the logo draws in and flies to the header.
+ * Intro: "Lit fuse". A stopped line is struck alight and burns across the screen
+ * (canvas sparks; the counter and readouts follow the spark), ignites in a flash,
+ * and the logo comes out of the flash already lit, then flies to the header.
  * Once per browser session, homepage only, skippable, never under reduced
  * motion. See src/scripts/site/intro.ts.
  *
@@ -33,10 +34,9 @@ const TICK = 'ARKAN SAUDI ◆ OPERATION ◆ MAINTENANCE ◆ FABRICATION ◆ SUPP
   <div class="intro__stage">
     <p class="intro__tag mono" id="intro-tag">LINE 01 — STOPPED</p>
 
+    <canvas class="intro__fx" id="intro-fx"></canvas>
     <div class="intro__line" id="intro-line">
-      <i class="intro__line-r" id="il-r"></i>
       <i class="intro__line-c" id="il-c"></i>
-      <i class="intro__line-h" id="il-h"></i>
     </div>
 
     <div class="intro__lockup" id="intro-lockup" style={`aspect-ratio:${W}/${H}`}>
@@ -62,6 +62,7 @@ const TICK = 'ARKAN SAUDI ◆ OPERATION ◆ MAINTENANCE ◆ FABRICATION ◆ SUPP
     <p class="intro__count mono" id="intro-count">000</p>
   </div>
 
+  <i class="intro__flash" id="intro-flash"></i>
   <div class="intro__ticker mono"><span>{TICK}{TICK}</span></div>
   <span class="intro__skip mono">SKIP ↵</span>
 </div>
@@ -123,24 +124,20 @@ const TICK = 'ARKAN SAUDI ◆ OPERATION ◆ MAINTENANCE ◆ FABRICATION ◆ SUPP
   .intro__cx--bl { bottom: 1.25rem; left: 1.25rem; border-width: 0 0 1px 1px; }
   .intro__cx--br { bottom: 1.25rem; right: 1.25rem; border-width: 0 1px 1px 0; }
 
-  .intro__stage { position: absolute; inset: 0; }
+  .intro__stage { position: absolute; inset: 0; transform-origin: 50% 50%; }
 
-  /* The line across the centre */
+  .intro__stage { will-change: transform; }
+
+  /* The fuse and its sparks are drawn on this canvas (src/scripts/site/intro.ts). */
+  .intro__fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Ignition flash, outside the stage so the shake does not move it. */
+  .intro__flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+  /* The cyan "running" line: sweeps out from the logo to both edges after ignition. */
   .intro__line { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; }
   .intro__line i { position: absolute; inset: 0; display: block; }
-  .intro__line-r { background: var(--crimson); box-shadow: 0 0 14px rgb(206 10 38 / 0.7); opacity: 0; }
-  .intro__line-c { background: var(--cyan); box-shadow: 0 0 16px var(--cyan); transform: scaleX(0); transform-origin: 0 50%; }
-  .intro__line .intro__line-h {
-    inset: auto;
-    left: 0;
-    top: 50%;
-    width: 9rem;
-    height: 9rem;
-    margin: -4.5rem 0 0 -4.5rem;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgb(127 208 245 / 0.95) 0 8%, rgb(60 168 224 / 0.35) 30%, transparent 62%);
-    opacity: 0;
-  }
+  .intro__line-c { background: var(--cyan); box-shadow: 0 0 16px var(--cyan); transform: scaleX(0); transform-origin: 50% 50%; }
 
   .intro__tag {
     position: absolute;
@@ -157,19 +154,24 @@ const TICK = 'ARKAN SAUDI ◆ OPERATION ◆ MAINTENANCE ◆ FABRICATION ◆ SUPP
 
   .intro__reads {
     position: absolute;
-    left: 50%;
+    left: 0;
+    right: 0;
     top: calc(50% + 1.9rem);
-    translate: -50% 0;
-    width: min(30rem, 86vw);
-    display: grid;
-    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
     font-size: clamp(0.95rem, 1.25vw, 1.25rem);
     letter-spacing: 0.08em;
     text-align: center;
     color: var(--on-dark-2);
   }
-  .intro__reads li { min-height: 1em; opacity: 0; }
-  .intro__reads li.is-on { opacity: 1; }
+  /* Desktop: the readouts sit along the fuse and flip to OK as the spark passes. */
+  .intro__reads li { position: absolute; top: 0; translate: -50% 0; white-space: nowrap; opacity: 0; transition: color 0.3s; }
+  .intro__reads li:nth-child(1) { left: 18%; }
+  .intro__reads li:nth-child(2) { left: 50%; }
+  .intro__reads li:nth-child(3) { left: 82%; }
+  .intro__reads li.is-on { opacity: 0.4; }
+  .intro__reads li.is-ok { opacity: 1; color: var(--on-dark); }
   .intro__count {
     position: absolute;
     right: clamp(1.5rem, 6vw, 6rem);
@@ -216,10 +218,13 @@ const TICK = 'ARKAN SAUDI ◆ OPERATION ◆ MAINTENANCE ◆ FABRICATION ◆ SUPP
   /* Phones: the same sequence, restacked; one readout at a time, counter under the logo. */
   @media (max-width: 860px) {
     .intro__lockup { width: min(66vw, 280px); top: 42%; }
+    .intro__stage { transform-origin: 50% 42%; }
     .intro__line { top: 42%; }
-    .intro__line-h { top: 50%; }
-    .intro__tag { top: calc(42% - 2.9rem); font-size: 1rem; }
-    .intro__reads { top: calc(42% + 2.2rem); font-size: 1rem; }
+    .intro__tag { top: calc(42% + 1.4rem); font-size: 1rem; }
+    /* Phones: one readout rides above the spark (left is set by the script). */
+    .intro__reads { top: calc(42% - 2.6rem); font-size: 1rem; }
+    .intro__reads li { left: 50%; }
+    .intro__reads li:nth-child(n) { left: var(--rx, 50%); }
     .intro__reads li:not(.is-cur) { display: none; }
     .intro__count { right: auto; left: 50%; translate: -50% 0; bottom: 17vh; font-size: clamp(4.5rem, 24vw, 7rem); }
     .intro__ticker { bottom: 3.5rem; }

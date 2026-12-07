@@ -2,16 +2,23 @@ import { gsap } from 'gsap';
 import { Flip } from 'gsap/Flip';
 
 /**
- * "Line goes live", about 8 s (skippable with a click or any key):
- *   0.0  corner crosshairs
- *   0.7  crimson line stutters on        "LINE 01 — STOPPED"
- *   1.6  readouts scramble in; counter climbs 000 -> 034 -> 067 -> 100
- *   3.8  line turns cyan, left to right  "LINE 01 — RUNNING"
- *   4.9  flame mark traced, then filled; wordmarks rise letter by letter; hold
- *   7.1  the logo flies into the header; the overlay fades off the hero
+ * "Lit fuse", about 8 s (skippable with a click or any key):
+ *   0.0  frame: corner crosshairs, ticker
+ *   0.6  the fuse is struck: the spark sputters at the left edge  "LINE 01 — STOPPED"
+ *   1.2  the burn: the spark runs the line; the camera pushes in;
+ *        the counter follows the spark; each readout flips to OK as it passes
+ *   5.4  ignition: white flash, shake, zoom punch
+ *   5.4  the logo is already lit inside the flash; wordmarks rise; cyan line
+ *        sweeps out from the logo                               "LINE 01 — RUNNING"
+ *   7.2  the logo flies into the header; the overlay fades off the hero
  * Resolves when the page is clear to interact with.
  */
 const GLYPHS = '01#/<>_|=+';
+const T_LIT = 0.6;
+const T_BURN = 1.2;
+const T_IGNITE = 5.4;
+const T_HANDOFF = 7.2;
+const T_END = 8.0;
 
 function scramble(el: HTMLElement, text: string, dur: number) {
   const o = { p: 0 };
@@ -19,7 +26,6 @@ function scramble(el: HTMLElement, text: string, dur: number) {
     p: 1,
     duration: dur,
     ease: 'none',
-    onStart: () => el.classList.add('is-on'),
     onUpdate: () => {
       const n = Math.floor(o.p * text.length);
       let s = text.slice(0, n);
@@ -29,6 +35,8 @@ function scramble(el: HTMLElement, text: string, dur: number) {
     onComplete: () => { el.textContent = text; },
   });
 }
+
+type Spark = { x: number; y: number; px: number; py: number; vx: number; vy: number; life: number; max: number };
 
 export function runIntro(): Promise<void> {
   const root = document.documentElement;
@@ -45,16 +53,20 @@ export function runIntro(): Promise<void> {
   const bg = q('intro-bg');
   const tag = q('intro-tag');
   const count = q('intro-count');
-  const lr = q('il-r');
   const lc = q('il-c');
-  const lh = q('il-h');
   const mark = q('il-mark');
-  if (!intro || !lockup || !target || !bg || !tag || !count || !lr || !lc || !lh || !mark) {
+  const flash = q('intro-flash');
+  const line = q('intro-line');
+  const fx = q<HTMLCanvasElement>('intro-fx');
+  const stage = intro?.querySelector<HTMLElement>('.intro__stage');
+  const ctx = fx?.getContext('2d');
+  if (!intro || !lockup || !target || !bg || !tag || !count || !lc || !mark || !flash || !line || !fx || !stage || !ctx) {
     finish();
     return Promise.resolve();
   }
   try { sessionStorage.setItem('arkan-intro', '1'); } catch {}
 
+  const phone = matchMedia('(max-width: 860px)').matches;
   const reads = Array.from(document.querySelectorAll<HTMLElement>('#intro-reads li'));
   const cx = intro.querySelectorAll('.intro__cx');
   const trace = Array.from(intro.querySelectorAll<SVGPathElement>('.intro__trace-p'));
@@ -62,12 +74,131 @@ export function runIntro(): Promise<void> {
   const letters = Array.from(lockup.querySelectorAll<HTMLElement>('.intro__piece--l .intro__fill'));
   const arabic = Array.from(lockup.querySelectorAll<HTMLElement>('.intro__piece--a .intro__fill'));
 
-  // Outlines start undrawn.
-  trace.forEach((p) => {
-    const len = p.getTotalLength();
-    p.style.strokeDasharray = String(len);
-    p.style.strokeDashoffset = String(len);
-  });
+  // Desktop: readouts sit along the fuse at these fractions. Phones: one at a time, a third each.
+  const AT = [0.18, 0.5, 0.82];
+  const pending = (t: string) => t.replace(/OK$/, '--');
+  reads.forEach((li) => { li.textContent = pending(li.dataset.t ?? ''); });
+  const ok = reads.map(() => false);
+
+  // ---- The fuse (canvas) ----
+  const fuse = { p: 0, a: 0, spark: 0 };
+  const sparks: Spark[] = [];
+  const RATE = phone ? 1.8 : 3; // particles per frame while the spark is lit
+  let W = 0, H = 0, dpr = 1;
+  const size = () => {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = stage.clientWidth;
+    H = stage.clientHeight;
+    fx.width = Math.round(W * dpr);
+    fx.height = Math.round(H * dpr);
+  };
+  size();
+  addEventListener('resize', size);
+  const lineY = () => H * (phone ? 0.42 : 0.5);
+  const sparkX = () => fuse.p * W;
+
+  const emit = (n: number, x: number, y: number) => {
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;
+      const v = 1.5 + Math.random() * 4.5;
+      const max = 0.35 + Math.random() * 0.6;
+      sparks.push({ x, y, px: x, py: y, vx: Math.cos(a) * v - 1.2, vy: Math.sin(a) * v, life: max, max });
+    }
+  };
+
+  const draw = (_t: number, dt: number) => {
+    const s = Math.min(dt / 1000, 0.05);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (fuse.a <= 0.001) return;
+    const y = lineY();
+    const x = sparkX();
+    ctx.globalAlpha = fuse.a;
+
+    // Unlit fuse ahead of the spark.
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(206, 10, 38, 0.55)';
+    ctx.shadowColor = 'rgba(206, 10, 38, 0.6)';
+    ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(W, y); ctx.stroke();
+
+    // Burnt fuse behind it: char, warming to ember near the spark.
+    if (x > 1) {
+      const g = ctx.createLinearGradient(0, 0, x, 0);
+      const hot = Math.max(0, 1 - 220 / x);
+      g.addColorStop(0, 'rgba(70, 52, 50, 0.45)');
+      g.addColorStop(hot, 'rgba(90, 50, 40, 0.55)');
+      g.addColorStop(Math.min(1, hot + (1 - hot) * 0.6), 'rgba(255, 110, 40, 0.85)');
+      g.addColorStop(1, 'rgba(255, 210, 150, 1)');
+      ctx.strokeStyle = g;
+      ctx.shadowColor = 'rgba(255, 110, 40, 0.7)';
+      ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(x, y); ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+
+    // The spark: white-hot head with a flickering orange bloom; it throws particles.
+    if (fuse.spark > 0) {
+      ctx.globalCompositeOperation = 'lighter';
+      const r = (phone ? 26 : 38) * (0.75 + Math.random() * 0.5);
+      const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, 'rgba(255, 255, 240, 1)');
+      rg.addColorStop(0.18, 'rgba(255, 220, 150, 0.9)');
+      rg.addColorStop(0.45, 'rgba(255, 120, 40, 0.35)');
+      rg.addColorStop(1, 'rgba(255, 80, 20, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      const n = Math.floor(RATE) + (Math.random() < RATE % 1 ? 1 : 0);
+      emit(n, x, y);
+    }
+
+    // Particles: short streaks that fall and cool.
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.life -= s;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      p.px = p.x; p.py = p.y;
+      p.vy += 14 * s;
+      p.vx *= 0.985;
+      p.x += p.vx * s * 60;
+      p.y += p.vy * s * 60;
+      const k = p.life / p.max;
+      ctx.strokeStyle = k > 0.6 ? `rgba(255, 245, 220, ${k})` : `rgba(255, ${Math.round(120 + 120 * k)}, 50, ${k})`;
+      ctx.lineWidth = 1 + k;
+      ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  };
+
+  const flip = (li: HTMLElement, n: number) => {
+    ok[n] = true;
+    li.classList.add('is-ok');
+    scramble(li, li.dataset.t ?? '', 0.35);
+  };
+
+  // Text follows the spark.
+  const follow = () => {
+    count.textContent = String(Math.round(fuse.p * 100)).padStart(3, '0');
+    if (phone) {
+      const cur = Math.min(2, Math.floor(fuse.p * 3));
+      reads.forEach((r, n) => r.classList.toggle('is-cur', n === cur));
+      const li = reads[cur];
+      if (li) {
+        const half = li.offsetWidth / 2 + 16;
+        li.style.setProperty('--rx', `${Math.max(half, Math.min(W - half, sparkX()))}px`);
+      }
+      reads.forEach((li, n) => { if (!ok[n] && fuse.p >= (n + 1) / 3 - 0.06) flip(li, n); });
+    } else {
+      reads.forEach((li, n) => { if (!ok[n] && fuse.p >= AT[n]) flip(li, n); });
+    }
+  };
+
+  // Outlines start fully drawn but hidden: they glow around the lit mark after ignition.
+  gsap.set(trace, { opacity: 0 });
 
   return new Promise((resolve) => {
     let done = false;
@@ -75,67 +206,86 @@ export function runIntro(): Promise<void> {
       if (done) return;
       done = true;
       tl.kill();
+      gsap.ticker.remove(draw);
+      removeEventListener('resize', size);
+      sparks.length = 0;
       finish();
       resolve();
     };
+    gsap.ticker.add(draw);
 
     const tl = gsap.timeline({ onComplete: end });
-    const num = { v: 0 };
     // Dev only: ?introhold parks the timeline so frames can be inspected (window.__introTl.seek(t, false)).
     if (import.meta.env.DEV) {
-      (window as unknown as { __introTl: gsap.core.Timeline }).__introTl = tl;
+      (window as unknown as { __introTl: gsap.core.Timeline; __gsap: typeof gsap }).__introTl = tl;
+      (window as unknown as { __gsap: typeof gsap }).__gsap = gsap;
       if (location.search.includes('introhold')) tl.pause(0);
     }
 
-    // 0.0: the frame. Crosshairs settle in one corner at a time.
+    // 0.0: the frame
     tl.to(cx, { opacity: 1, duration: 0.5, stagger: 0.12 }, 0)
       .to('.intro__ticker', { opacity: 1, duration: 0.8, ease: 'power2.out' }, 0.3)
-      // 0.7: the fault. The crimson line stutters, catches, drops, then holds.
-      .set(tag, { opacity: 1 }, 0.7)
-      .set(lr, { opacity: 1 }, 0.7).set(lr, { opacity: 0.1 }, 0.82).set(lr, { opacity: 1 }, 0.9)
-      .set(lr, { opacity: 0.2 }, 1.05).set(lr, { opacity: 0.85 }, 1.12).set(lr, { opacity: 0.05 }, 1.3)
-      .set(lr, { opacity: 1 }, 1.45)
-      // 1.6: commissioning. The counter climbs in stages, stalling as each check runs.
-      .to(count, { opacity: 1, duration: 0.4 }, 1.6);
-    const steps: [number, number, number][] = [[1.6, 34, 0.55], [2.35, 67, 0.55], [3.1, 100, 0.5]];
-    steps.forEach(([at, v, d]) => {
-      tl.to(num, {
-        v, duration: d, ease: 'expo.out',
-        onUpdate: () => { count.textContent = String(Math.round(num.v)).padStart(3, '0'); },
-      }, at);
-    });
-    reads.forEach((li, i) => {
-      const at = 1.6 + i * 0.75;
-      // The previous readout steps aside on phones (CSS shows one at a time).
-      tl.add(() => reads.forEach((r, n) => r.classList.toggle('is-cur', n === i)), at);
-      tl.add(scramble(li, li.dataset.t ?? '', 0.6), at);
+
+      // 0.6: the fuse is struck. The spark sputters at the edge, then catches.
+      .set(tag, { opacity: 1 }, T_LIT)
+      .to(fuse, { a: 1, duration: 0.3 }, T_LIT);
+    const strike = [[0, 1], [0.08, 0], [0.16, 1], [0.24, 0], [0.34, 1], [0.4, 0], [0.48, 1]] as const;
+    strike.forEach(([t, on]) => {
+      tl.add(() => { fuse.spark = on; if (on) emit(phone ? 8 : 14, 0, lineY()); }, T_LIT + t);
     });
 
-    // 3.8: the line goes live, slowly, left to right.
-    tl.add(() => { tag.textContent = 'LINE 01 — RUNNING'; tag.classList.add('is-live'); }, 3.8)
-      .to(lc, { scaleX: 1, duration: 1.1, ease: 'power4.inOut' }, 3.8)
-      .fromTo(lh, { left: '0%', opacity: 0 }, { left: '100%', opacity: 1, duration: 1.1, ease: 'power4.inOut' }, 3.8)
-      .to(lr, { opacity: 0, duration: 0.6 }, 4.1)
-      .to(lh, { opacity: 0, duration: 0.3 }, 4.85)
-      .to(['#intro-reads', count, tag], { opacity: 0, duration: 0.5 }, 4.7)
-      .to('#intro-line', { y: '28vh', opacity: 0, duration: 0.8, ease: 'power2.in' }, 5.0)
+    // 1.2: the burn. Counter and readouts follow the spark; the camera creeps in.
+    tl.add(() => { tag.textContent = 'LINE 01 — STARTING'; reads.forEach((r) => r.classList.add('is-on')); }, T_BURN)
+      .to(count, { opacity: 1, duration: 0.4 }, T_BURN)
+      .to(fuse, { p: 1, duration: T_IGNITE - T_BURN, ease: 'power1.in', onUpdate: follow }, T_BURN)
+      .to(stage, { scale: phone ? 1.03 : 1.06, duration: T_IGNITE - T_BURN, ease: 'sine.in' }, T_BURN)
 
-      // 4.9: the logo. The mark is outlined stroke by stroke, then its colours wash in.
-      .to(trace, { strokeDashoffset: 0, duration: 0.9, ease: 'power3.inOut', stagger: 0.15 }, 4.9)
-      .to(markFill, { opacity: 1, duration: 0.6, ease: 'power1.out' }, 5.65)
-      .to(trace, { opacity: 0, duration: 0.5 }, 6.0)
-      .to(letters, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.08 }, 5.7)
-      .to(arabic, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.1 }, 5.8)
-      // A short hold so the full logo registers, with a slow breath.
-      .fromTo(lockup, { scale: 1 }, { scale: 1.03, duration: 1.2, ease: 'sine.inOut' }, 5.9)
-      .to('.intro__cx, .intro__skip, .intro__ticker', { opacity: 0, duration: 0.4 }, 6.9)
+      // 5.4: ignition. Flash, shake, punch.
+      .add(() => { fuse.spark = 0; }, T_IGNITE)
+      .set(flash, { opacity: 1 }, T_IGNITE)
+      .to(flash, { opacity: 0, duration: 0.6, ease: 'power2.out' }, T_IGNITE + 0.05)
+      .set(fuse, { a: 0 }, T_IGNITE)
+      .set(['#intro-reads', count, tag], { opacity: 0 }, T_IGNITE)
+      .set(stage, { scale: phone ? 1.08 : 1.14 }, T_IGNITE)
+      .to(stage, { scale: 1, duration: 0.9, ease: 'expo.out' }, T_IGNITE + 0.02)
+      .to(stage, {
+        keyframes: [
+          { x: -9, y: 5 }, { x: 8, y: -6 }, { x: -6, y: -4 }, { x: 5, y: 6 }, { x: -3, y: 2 }, { x: 0, y: 0 },
+        ],
+        duration: 0.28,
+        ease: 'none',
+      }, T_IGNITE)
 
-      // 7.1: handoff. The logo lands on the header while the overlay lifts off the hero.
+      // The logo is already lit inside the flash; its outline glows and fades.
+      .set(markFill, { opacity: 1 }, T_IGNITE)
+      .fromTo(mark, { filter: 'brightness(2.6)' }, { filter: 'brightness(1)', duration: 0.9, ease: 'power2.out' }, T_IGNITE)
+      .set(trace, { opacity: 1 }, T_IGNITE)
+      .to(trace, { opacity: 0, duration: 1.1, ease: 'power1.in' }, T_IGNITE + 0.2)
+      .to(letters, { yPercent: 0, duration: 0.6, ease: 'expo.out', stagger: 0.05 }, T_IGNITE + 0.15)
+      .to(arabic, { yPercent: 0, duration: 0.6, ease: 'expo.out', stagger: 0.06 }, T_IGNITE + 0.2)
+
+      // The cyan line sweeps out from under the logo; "RUNNING".
       .add(() => {
-        Flip.fit(lockup, target, { duration: 0.9, ease: 'expo.inOut', scale: true });
-      }, 7.1)
-      .to(bg, { opacity: 0, duration: 0.8, ease: 'power1.inOut' }, 7.2)
-      .set({}, {}, 8.0);
+        const r = lockup.getBoundingClientRect();
+        const below = r.bottom + 28;
+        line.style.top = `${below}px`;
+        tag.style.top = `${below + 18}px`;
+        tag.textContent = 'LINE 01 — RUNNING';
+        tag.classList.add('is-live');
+      }, T_IGNITE + 0.3)
+      .to(lc, { scaleX: 1, duration: 1, ease: 'power4.out' }, T_IGNITE + 0.3)
+      .to(tag, { opacity: 1, duration: 0.4 }, T_IGNITE + 0.5)
+
+      // Hold, with a slow breath.
+      .fromTo(lockup, { scale: 1 }, { scale: 1.03, duration: 1.3, ease: 'sine.inOut' }, T_IGNITE + 0.5)
+      .to(['.intro__cx', '.intro__skip', '.intro__ticker', tag, line], { opacity: 0, duration: 0.4 }, T_HANDOFF - 0.3)
+
+      // 7.2: handoff. The logo lands on the header while the overlay lifts off the hero.
+      .add(() => {
+        Flip.fit(lockup, target, { duration: 0.8, ease: 'expo.inOut', scale: true });
+      }, T_HANDOFF)
+      .to(bg, { opacity: 0, duration: 0.7, ease: 'power1.inOut' }, T_HANDOFF + 0.1)
+      .set({}, {}, T_END);
 
     // The wordmarks wait below their masks.
     gsap.set([...letters, ...arabic], { yPercent: 105 });
