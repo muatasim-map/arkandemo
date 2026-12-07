@@ -22,6 +22,7 @@ const piece = ([x, y, w, h]: readonly [number, number, number, number] | readonl
   box: `left:${(x / W) * 100}%;top:${(y / H) * 100}%;width:${(w / W) * 100}%;height:${(h / H) * 100}%`,
   img: `background-size:${(W / w) * 100}% ${(H / h) * 100}%;background-position:${w >= W ? 0 : (x / (W - w)) * 100}% ${h >= H ? 0 : (y / (H - h)) * 100}%`,
 });
+const TICK = 'ARKAN SAUDI ◆ OPERATION ◆ MAINTENANCE ◆ FABRICATION ◆ SUPPLY ◆ MANPOWER ◆ LOGISTICS ◆ AL JUBAIL, EASTERN PROVINCE ◆ ';
 ---
 <div class="intro" id="intro" aria-hidden="true">
   <div class="intro__bg" id="intro-bg"></div>
@@ -61,6 +62,7 @@ const piece = ([x, y, w, h]: readonly [number, number, number, number] | readonl
     <p class="intro__count mono" id="intro-count">000</p>
   </div>
 
+  <div class="intro__ticker mono"><span>{TICK}{TICK}</span></div>
   <span class="intro__skip mono">SKIP ↵</span>
 </div>
 
@@ -76,6 +78,43 @@ const piece = ([x, y, w, h]: readonly [number, number, number, number] | readonl
   html.intro-on .intro { display: block; }
   html.intro-on, html.intro-on body { overflow: hidden; }
   .intro__bg { position: absolute; inset: 0; background: var(--night); }
+  /* Texture: fine scan lines and a moving film grain, both fade with the backdrop. */
+  .intro__bg::before,
+  .intro__bg::after { content: ''; position: absolute; inset: -10%; pointer-events: none; }
+  .intro__bg::before {
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px);
+  }
+  .intro__bg::after {
+    opacity: 0.09;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: intro-grain 0.6s steps(4) infinite;
+  }
+  @keyframes intro-grain {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-3%, 2%); }
+    50% { transform: translate(2%, -3%); }
+    75% { transform: translate(-2%, -1%); }
+    100% { transform: translate(3%, 1%); }
+  }
+
+  /* Bottom ticker */
+  .intro__ticker {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 3.75rem;
+    overflow: hidden;
+    border-block: 1px solid rgb(127 208 245 / 0.14);
+    padding-block: 0.6rem;
+    font-size: clamp(0.8rem, 0.95vw, 1rem);
+    letter-spacing: 0.12em;
+    color: rgb(127 208 245 / 0.6);
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .intro__ticker span { display: inline-block; animation: intro-tick 26s linear infinite; }
+  @keyframes intro-tick { to { transform: translateX(-50%); } }
 
   /* Corner crosshairs */
   .intro__cx { position: absolute; width: 1.4rem; height: 1.4rem; border: 0 solid rgb(127 208 245 / 0.55); opacity: 0; }
@@ -109,7 +148,8 @@ const piece = ([x, y, w, h]: readonly [number, number, number, number] | readonl
     top: calc(50% - 2.6rem);
     translate: -50% 0;
     color: var(--on-dark);
-    font-size: 0.7rem;
+    font-size: clamp(1rem, 1.4vw, 1.4rem);
+    letter-spacing: 0.14em;
     opacity: 0;
     white-space: nowrap;
   }
@@ -120,10 +160,12 @@ const piece = ([x, y, w, h]: readonly [number, number, number, number] | readonl
     left: 50%;
     top: calc(50% + 1.9rem);
     translate: -50% 0;
-    width: min(21rem, 86vw);
+    width: min(30rem, 86vw);
     display: grid;
     gap: 0.55rem;
-    font-size: 0.7rem;
+    font-size: clamp(0.95rem, 1.25vw, 1.25rem);
+    letter-spacing: 0.08em;
+    text-align: center;
     color: var(--on-dark-2);
   }
   .intro__reads li { min-height: 1em; opacity: 0; }
@@ -131,10 +173,10 @@ const piece = ([x, y, w, h]: readonly [number, number, number, number] | readonl
   .intro__count {
     position: absolute;
     right: clamp(1.5rem, 6vw, 6rem);
-    bottom: clamp(1.5rem, 8vh, 5rem);
+    bottom: clamp(7rem, 15vh, 9rem);
     margin: 0;
     color: var(--on-dark);
-    font-size: clamp(3.5rem, 11vw, 9rem);
+    font-size: clamp(4.5rem, 13vw, 11rem);
     font-weight: 500;
     line-height: 0.9;
     letter-spacing: -0.04em;
@@ -163,8 +205,9 @@ const piece = ([x, y, w, h]: readonly [number, number, number, number] | readonl
     left: 0;
     right: 0;
     text-align: center;
-    font-size: 0.6rem;
-    opacity: 0.55;
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    opacity: 0.6;
   }
 
   /* The header logo waits for the intro logo to land on it. */
@@ -175,9 +218,10 @@ const piece = ([x, y, w, h]: readonly [number, number, number, number] | readonl
     .intro__lockup { width: min(66vw, 280px); top: 42%; }
     .intro__line { top: 42%; }
     .intro__line-h { top: 50%; }
-    .intro__tag { top: calc(42% - 2.9rem); font-size: 0.74rem; }
-    .intro__reads { top: calc(42% + 2.2rem); font-size: 0.8rem; }
+    .intro__tag { top: calc(42% - 2.9rem); font-size: 1rem; }
+    .intro__reads { top: calc(42% + 2.2rem); font-size: 1rem; }
     .intro__reads li:not(.is-cur) { display: none; }
-    .intro__count { right: auto; left: 50%; translate: -50% 0; bottom: 12vh; font-size: clamp(3.5rem, 20vw, 6rem); }
+    .intro__count { right: auto; left: 50%; translate: -50% 0; bottom: 17vh; font-size: clamp(4.5rem, 24vw, 7rem); }
+    .intro__ticker { bottom: 3.5rem; }
   }
 </style>

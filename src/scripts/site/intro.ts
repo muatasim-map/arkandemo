@@ -89,6 +89,7 @@ export function runIntro(): Promise<void> {
 
     // 0.0: the frame. Crosshairs settle in one corner at a time.
     tl.to(cx, { opacity: 1, duration: 0.5, stagger: 0.12 }, 0)
+      .to('.intro__ticker', { opacity: 1, duration: 0.8, ease: 'power2.out' }, 0.3)
       // 0.7: the fault. The crimson line stutters, catches, drops, then holds.
       .set(tag, { opacity: 1 }, 0.7)
       .set(lr, { opacity: 1 }, 0.7).set(lr, { opacity: 0.1 }, 0.82).set(lr, { opacity: 1 }, 0.9)
@@ -99,7 +100,7 @@ export function runIntro(): Promise<void> {
     const steps: [number, number, number][] = [[1.6, 34, 0.55], [2.35, 67, 0.55], [3.1, 100, 0.5]];
     steps.forEach(([at, v, d]) => {
       tl.to(num, {
-        v, duration: d, ease: 'power2.out',
+        v, duration: d, ease: 'expo.out',
         onUpdate: () => { count.textContent = String(Math.round(num.v)).padStart(3, '0'); },
       }, at);
     });
@@ -112,22 +113,22 @@ export function runIntro(): Promise<void> {
 
     // 3.8: the line goes live, slowly, left to right.
     tl.add(() => { tag.textContent = 'LINE 01 — RUNNING'; tag.classList.add('is-live'); }, 3.8)
-      .to(lc, { scaleX: 1, duration: 1.1, ease: 'power2.inOut' }, 3.8)
-      .fromTo(lh, { left: '0%', opacity: 0 }, { left: '100%', opacity: 1, duration: 1.1, ease: 'power2.inOut' }, 3.8)
+      .to(lc, { scaleX: 1, duration: 1.1, ease: 'power4.inOut' }, 3.8)
+      .fromTo(lh, { left: '0%', opacity: 0 }, { left: '100%', opacity: 1, duration: 1.1, ease: 'power4.inOut' }, 3.8)
       .to(lr, { opacity: 0, duration: 0.6 }, 4.1)
       .to(lh, { opacity: 0, duration: 0.3 }, 4.85)
       .to(['#intro-reads', count, tag], { opacity: 0, duration: 0.5 }, 4.7)
       .to('#intro-line', { y: '28vh', opacity: 0, duration: 0.8, ease: 'power2.in' }, 5.0)
 
       // 4.9: the logo. The mark is outlined stroke by stroke, then its colours wash in.
-      .to(trace, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut', stagger: 0.15 }, 4.9)
+      .to(trace, { strokeDashoffset: 0, duration: 0.9, ease: 'power3.inOut', stagger: 0.15 }, 4.9)
       .to(markFill, { opacity: 1, duration: 0.6, ease: 'power1.out' }, 5.65)
       .to(trace, { opacity: 0, duration: 0.5 }, 6.0)
       .to(letters, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.08 }, 5.7)
       .to(arabic, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.1 }, 5.8)
       // A short hold so the full logo registers, with a slow breath.
       .fromTo(lockup, { scale: 1 }, { scale: 1.03, duration: 1.2, ease: 'sine.inOut' }, 5.9)
-      .to('.intro__cx, .intro__skip', { opacity: 0, duration: 0.4 }, 6.9)
+      .to('.intro__cx, .intro__skip, .intro__ticker', { opacity: 0, duration: 0.4 }, 6.9)
 
       // 7.1: handoff. The logo lands on the header while the overlay lifts off the hero.
       .add(() => {
