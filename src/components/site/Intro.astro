@@ -1,26 +1,67 @@
 ---
 /**
- * Intro: the official logo on navy for about a second, then it flies into
- * the header (Flip) while the shutter lifts. Once per session, skippable,
- * never under reduced motion. See src/scripts/site/intro.ts.
+ * Intro: "Line goes live". A stopped line is commissioned (readouts, counter),
+ * turns from crimson to cyan, and the logo draws in and flies to the header.
+ * Once per browser session, homepage only, skippable, never under reduced
+ * motion. See src/scripts/site/intro.ts.
+ *
+ * The logo is the official raster, sliced: the flame mark is outlined along the
+ * raster's own edges (src/data/logoTrace.ts, tools/logo_trace.py) and the
+ * wordmarks rise letter by letter from the raster itself. Nothing is redrawn.
  */
+import { logoTrace } from '../../data/logoTrace';
+
+const W = 1328, H = 720;
+// Source-pixel boxes inside the 1328x720 logo: x, y, w, h.
+const mark = [0, 0, 430, 480] as const;
+const latin = [[0, 478, 214, 236], [216, 478, 208, 236], [438, 478, 222, 236], [672, 478, 212, 236], [892, 478, 206, 236]] as const;
+// Arabic, listed right to left (the order it is read and the order it rises).
+const arabic = [[1080, 0, 248, 470], [740, 0, 340, 470], [430, 0, 310, 470]] as const;
+
+const piece = ([x, y, w, h]: readonly [number, number, number, number] | readonly number[]) => ({
+  box: `left:${(x / W) * 100}%;top:${(y / H) * 100}%;width:${(w / W) * 100}%;height:${(h / H) * 100}%`,
+  img: `background-size:${(W / w) * 100}% ${(H / h) * 100}%;background-position:${w >= W ? 0 : (x / (W - w)) * 100}% ${h >= H ? 0 : (y / (H - h)) * 100}%`,
+});
 ---
 <div class="intro" id="intro" aria-hidden="true">
-  <div class="intro__shutter" id="intro-shutter"></div>
-  <div class="intro__in">
-    <img
-      class="intro__logo"
-      id="intro-logo"
-      src="/brand/arkan-logo-light-664.webp"
-      width="664"
-      height="360"
-      alt=""
-      decoding="async"
-      fetchpriority="high"
-    />
-    <span class="intro__bar"><i id="intro-bar"></i></span>
+  <div class="intro__bg" id="intro-bg"></div>
+
+  <i class="intro__cx intro__cx--tl"></i><i class="intro__cx intro__cx--tr"></i>
+  <i class="intro__cx intro__cx--bl"></i><i class="intro__cx intro__cx--br"></i>
+
+  <div class="intro__stage">
+    <p class="intro__tag mono" id="intro-tag">LINE 01 — STOPPED</p>
+
+    <div class="intro__line" id="intro-line">
+      <i class="intro__line-r" id="il-r"></i>
+      <i class="intro__line-c" id="il-c"></i>
+      <i class="intro__line-h" id="il-h"></i>
+    </div>
+
+    <div class="intro__lockup" id="intro-lockup" style={`aspect-ratio:${W}/${H}`}>
+      <div class="intro__piece intro__piece--mark" id="il-mark" style={piece(mark).box}>
+        <span class="intro__fill" style={piece(mark).img}></span>
+      </div>
+      <svg class="intro__trace" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        {logoTrace.map((d) => <path class="intro__trace-p" d={d} />)}
+      </svg>
+      {latin.map((b) => (
+        <div class="intro__piece intro__piece--l" style={piece(b).box}><span class="intro__fill" style={piece(b).img}></span></div>
+      ))}
+      {arabic.map((b) => (
+        <div class="intro__piece intro__piece--a" style={piece(b).box}><span class="intro__fill" style={piece(b).img}></span></div>
+      ))}
+    </div>
+
+    <ul class="intro__reads mono" id="intro-reads">
+      <li data-t="SYSTEM CHECK … OK"></li>
+      <li data-t="PRESSURE … OK"></li>
+      <li data-t="POWER … OK"></li>
+    </ul>
+    <p class="intro__count mono" id="intro-count">000</p>
   </div>
-  <span class="intro__skip mono">Click or press any key to skip</span>
+
+  <span class="intro__skip mono">SKIP ↵</span>
 </div>
 
 <style is:global>
@@ -29,37 +70,114 @@
     inset: 0;
     z-index: var(--z-intro);
     display: none;
-    place-items: center;
     color: var(--on-dark-2);
-  }
-  .intro__shutter { position: absolute; inset: 0; background: var(--night); }
-  .intro__in { position: relative; }
-  html.intro-on .intro { display: grid; }
-  html.intro-on, html.intro-on body { overflow: hidden; }
-  .intro__in { display: grid; justify-items: center; gap: 2rem; }
-  .intro__logo { width: clamp(190px, 22vw, 300px); height: auto; }
-  .intro__bar {
-    display: block;
-    width: clamp(160px, 16vw, 220px);
-    height: 1px;
-    background: rgb(255 255 255 / 0.12);
     overflow: hidden;
   }
-  .intro__bar i {
-    display: block;
-    height: 100%;
-    background: var(--cyan);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
+  html.intro-on .intro { display: block; }
+  html.intro-on, html.intro-on body { overflow: hidden; }
+  .intro__bg { position: absolute; inset: 0; background: var(--night); }
+
+  /* Corner crosshairs */
+  .intro__cx { position: absolute; width: 1.4rem; height: 1.4rem; border: 0 solid rgb(127 208 245 / 0.55); opacity: 0; }
+  .intro__cx--tl { top: 1.25rem; left: 1.25rem; border-width: 1px 0 0 1px; }
+  .intro__cx--tr { top: 1.25rem; right: 1.25rem; border-width: 1px 1px 0 0; }
+  .intro__cx--bl { bottom: 1.25rem; left: 1.25rem; border-width: 0 0 1px 1px; }
+  .intro__cx--br { bottom: 1.25rem; right: 1.25rem; border-width: 0 1px 1px 0; }
+
+  .intro__stage { position: absolute; inset: 0; }
+
+  /* The line across the centre */
+  .intro__line { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; }
+  .intro__line i { position: absolute; inset: 0; display: block; }
+  .intro__line-r { background: var(--crimson); box-shadow: 0 0 14px rgb(206 10 38 / 0.7); opacity: 0; }
+  .intro__line-c { background: var(--cyan); box-shadow: 0 0 16px var(--cyan); transform: scaleX(0); transform-origin: 0 50%; }
+  .intro__line .intro__line-h {
+    inset: auto;
+    left: 0;
+    top: 50%;
+    width: 9rem;
+    height: 9rem;
+    margin: -4.5rem 0 0 -4.5rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(127 208 245 / 0.95) 0 8%, rgb(60 168 224 / 0.35) 30%, transparent 62%);
+    opacity: 0;
   }
+
+  .intro__tag {
+    position: absolute;
+    left: 50%;
+    top: calc(50% - 2.6rem);
+    translate: -50% 0;
+    color: var(--on-dark);
+    font-size: 0.7rem;
+    opacity: 0;
+    white-space: nowrap;
+  }
+  .intro__tag.is-live { color: var(--cyan-hi); }
+
+  .intro__reads {
+    position: absolute;
+    left: 50%;
+    top: calc(50% + 1.9rem);
+    translate: -50% 0;
+    width: min(21rem, 86vw);
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.7rem;
+    color: var(--on-dark-2);
+  }
+  .intro__reads li { min-height: 1em; opacity: 0; }
+  .intro__reads li.is-on { opacity: 1; }
+  .intro__count {
+    position: absolute;
+    right: clamp(1.5rem, 6vw, 6rem);
+    bottom: clamp(1.5rem, 8vh, 5rem);
+    margin: 0;
+    color: var(--on-dark);
+    font-size: clamp(3.5rem, 11vw, 9rem);
+    font-weight: 500;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+  }
+
+  /* The logo */
+  .intro__lockup {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(220px, 26vw, 360px);
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+  .intro__piece { position: absolute; overflow: hidden; }
+  .intro__fill { position: absolute; inset: 0; display: block; background: url('/brand/arkan-logo-light-1328.webp') no-repeat; }
+  .intro__piece--mark .intro__fill { opacity: 0; }
+  .intro__trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .intro__trace-p { fill: none; stroke: var(--cyan-hi); stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0 4px var(--cyan)); }
+
   .intro__skip {
     position: absolute;
     bottom: 1.75rem;
     left: 0;
     right: 0;
     text-align: center;
+    font-size: 0.6rem;
     opacity: 0.55;
   }
+
   /* The header logo waits for the intro logo to land on it. */
   html.intro-on .hd__brand { visibility: hidden; }
+
+  /* Phones: the same sequence, restacked; one readout at a time, counter under the logo. */
+  @media (max-width: 860px) {
+    .intro__lockup { width: min(66vw, 280px); top: 42%; }
+    .intro__line { top: 42%; }
+    .intro__line-h { top: 50%; }
+    .intro__tag { top: calc(42% - 2.9rem); font-size: 0.74rem; }
+    .intro__reads { top: calc(42% + 2.2rem); font-size: 0.8rem; }
+    .intro__reads li:not(.is-cur) { display: none; }
+    .intro__count { right: auto; left: 50%; translate: -50% 0; bottom: 12vh; font-size: clamp(3.5rem, 20vw, 6rem); }
+  }
 </style>

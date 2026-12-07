@@ -42,3 +42,6 @@ Date: 2026-12-06. Checked in Chromium (the Claude desktop browser pane and headl
 9. **Legal pages are draft templates.** `/privacy`, `/terms` and `/cookies` describe only what the site does today and carry a "Draft template. Not legal advice" banner. Arkan's legal adviser must review them, and the governing-law line is still open. The cookie bar defaults to Decline: when a live map or analytics is added it must wait for `window.arkanConsent() === 'accepted'`.
 10. **Company profile.** The download button serves a blank one-page PDF (`public/company-profile.pdf`). Overwrite it with Arkan's approved profile.
 11. **Map.** A stylised outline with the pin on Al Jubail, from the supplied address. No third-party requests.
+
+## Intro: logo outline trace (needs client approval)
+- The intro's mark outline is auto-traced from the official raster (`tools/logo_trace.py` -> `src/data/logoTrace.ts`). Wordmarks are sliced from the same raster; no redesign. Ask Arkan for the vector logo to replace the trace.
