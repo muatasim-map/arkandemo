@@ -6,7 +6,8 @@ import { Flip } from 'gsap/Flip';
  *   0.0  frame: corner crosshairs, ticker
  *   0.6  the fuse is struck: the spark sputters at the left edge  "LINE 01 — STOPPED"
  *   1.2  the burn: the spark runs the line; the camera pushes in;
- *        the counter follows the spark; each readout flips to OK as it passes
+ *        the counter follows the spark; the boot log ticks off a line per eighth;
+ *        LINE 01 … READY blinks just before ignition
  *   5.4  ignition: white flash, shake, zoom punch
  *   5.4  the logo is already lit inside the flash; wordmarks rise; cyan line
  *        sweeps out from the logo                               "LINE 01 — RUNNING"
@@ -74,11 +75,12 @@ export function runIntro(): Promise<void> {
   const letters = Array.from(lockup.querySelectorAll<HTMLElement>('.intro__piece--l .intro__fill'));
   const arabic = Array.from(lockup.querySelectorAll<HTMLElement>('.intro__piece--a .intro__fill'));
 
-  // Desktop: readouts sit along the fuse at these fractions. Phones: one at a time, a third each.
-  const AT = [0.18, 0.5, 0.82];
-  const pending = (t: string) => t.replace(/OK$/, '--');
-  reads.forEach((li) => { li.textContent = pending(li.dataset.t ?? ''); });
+  // Boot log: line i types in as the spark reaches i/8 and ticks off just before (i+1)/8.
+  // The last line (READY) lands early enough to blink before ignition.
+  const N = reads.length;
+  const shown = reads.map(() => false);
   const ok = reads.map(() => false);
+  const okAt = (i: number) => (i === N - 1 ? 0.9 : (i + 1) / N - 0.03);
 
   // ---- The fuse (canvas) ----
   const fuse = { p: 0, a: 0, spark: 0 };
@@ -174,27 +176,22 @@ export function runIntro(): Promise<void> {
     ctx.globalCompositeOperation = 'source-over';
   };
 
-  const flip = (li: HTMLElement, n: number) => {
-    ok[n] = true;
-    li.classList.add('is-ok');
-    scramble(li, li.dataset.t ?? '', 0.35);
-  };
-
   // Text follows the spark.
   const follow = () => {
     count.textContent = String(Math.round(fuse.p * 100)).padStart(3, '0');
-    if (phone) {
-      const cur = Math.min(2, Math.floor(fuse.p * 3));
-      reads.forEach((r, n) => r.classList.toggle('is-cur', n === cur));
-      const li = reads[cur];
-      if (li) {
-        const half = li.offsetWidth / 2 + 16;
-        li.style.setProperty('--rx', `${Math.max(half, Math.min(W - half, sparkX()))}px`);
+    reads.forEach((li, i) => {
+      if (!shown[i] && fuse.p >= i / N) {
+        shown[i] = true;
+        li.classList.add('is-on');
+        scramble(li, li.dataset.p ?? '', 0.3);
       }
-      reads.forEach((li, n) => { if (!ok[n] && fuse.p >= (n + 1) / 3 - 0.06) flip(li, n); });
-    } else {
-      reads.forEach((li, n) => { if (!ok[n] && fuse.p >= AT[n]) flip(li, n); });
-    }
+      if (shown[i] && !ok[i] && fuse.p >= okAt(i)) {
+        ok[i] = true;
+        reads.forEach((r) => r.classList.remove('is-last'));
+        li.classList.add('is-ok', 'is-last');
+        scramble(li, li.dataset.t ?? '', i === N - 1 ? 0.12 : 0.3);
+      }
+    });
   };
 
   // Outlines start fully drawn but hidden: they glow around the lit mark after ignition.
@@ -235,10 +232,15 @@ export function runIntro(): Promise<void> {
     });
 
     // 1.2: the burn. Counter and readouts follow the spark; the camera creeps in.
-    tl.add(() => { tag.textContent = 'LINE 01 — STARTING'; reads.forEach((r) => r.classList.add('is-on')); }, T_BURN)
+    tl.add(() => { tag.textContent = 'LINE 01 — STARTING'; }, T_BURN)
       .to(count, { opacity: 1, duration: 0.4 }, T_BURN)
       .to(fuse, { p: 1, duration: T_IGNITE - T_BURN, ease: 'power1.in', onUpdate: follow }, T_BURN)
       .to(stage, { scale: phone ? 1.03 : 1.06, duration: T_IGNITE - T_BURN, ease: 'sine.in' }, T_BURN)
+
+      // READY blinks cyan twice: it is what sets off the ignition.
+      .add(() => reads[N - 1]?.classList.add('is-ready'), T_IGNITE - 0.2)
+      .add(() => reads[N - 1]?.classList.remove('is-ready'), T_IGNITE - 0.14)
+      .add(() => reads[N - 1]?.classList.add('is-ready'), T_IGNITE - 0.08)
 
       // 5.4: ignition. Flash, shake, punch.
       .add(() => { fuse.spark = 0; }, T_IGNITE)
