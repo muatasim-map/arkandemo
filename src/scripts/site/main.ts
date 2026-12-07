@@ -19,6 +19,7 @@ import { initTrack } from './track';
 import { initDivision } from './division';
 import { initTransition } from './transition';
 import { initPolish } from './polish';
+import { initHome } from './home';
 
 gsap.registerPlugin(ScrollTrigger, Flip, SplitText, DrawSVGPlugin);
 
@@ -89,6 +90,7 @@ async function boot() {
   initFilm();
   initDivision();
   initPolish();
+  initHome();
   initBand();
   initReveals();
 

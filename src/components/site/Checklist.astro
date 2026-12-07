@@ -2,7 +2,9 @@
 import { checklist } from '../../data/home';
 import { contact } from '../../data/company';
 
-// Send RFQ opens the visitor's own mail app with the five headings filled in.
+// Scope builder: the visitor can type each of the five things in place; the
+// fuse down the list burns one step per answer, and Send RFQ opens the
+// visitor's own mail app with whatever was filled in (src/scripts/site/home.ts).
 // Nothing is sent by the site, so nothing claims an enquiry was delivered.
 const body = checklist.map((c) => `${c.k}:`).join('\n\n') + '\n';
 const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for quotation')}&body=${encodeURIComponent(body)}`;
@@ -13,7 +15,8 @@ const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for q
       <p class="mono eyebrow" data-rise>Request a quote</p>
       <h2 class="h2" id="ck-h" data-split>Send us five things. <em>We take it from there.</em></h2>
       <div class="ck__acts" data-rise>
-        <a class="btn" href={rfq}>
+        <p class="mono ck__meter" aria-live="polite"><span id="ck-count">0</span> / {checklist.length} READY<i class="ck__bar"><i></i></i></p>
+        <a class="btn" href={rfq} id="ck-send" data-email={contact.email}>
           <span class="roll"><span>Send RFQ</span><span aria-hidden="true">Send RFQ</span></span>
           <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
         </a>
@@ -22,13 +25,15 @@ const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for q
           <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v10M4 8l4 4 4-4M2 14h12" stroke="currentColor" stroke-width="1.6"/></svg>
         </a>
       </div>
+      <p class="ck__note">Send RFQ opens your own email app with your answers filled in.</p>
     </div>
-    <ol class="ck__list">
+    <ol class="ck__list" id="ck-list">
       {checklist.map((c, i) => (
         <li data-rise>
           <span class="ck__n">{String(i + 1).padStart(2, '0')}</span>
           <span class="ck__k">{c.k}</span>
           <span class="ck__v">{c.v}</span>
+          <textarea class="ck__in" rows="1" data-k={c.k} aria-label={c.k} placeholder={`Type your ${c.k.toLowerCase()}…`}></textarea>
         </li>
       ))}
     </ol>
@@ -49,6 +54,31 @@ const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for q
     border-top: 1px solid var(--rule);
   }
   .ck__list li:last-child { border-bottom: 1px solid var(--rule); }
+  /* The fuse: unlit crimson down the list, burnt ember as answers fill in. */
+  .ck__list { position: relative; --p: 0; }
+  .ck__list::before, .ck__list::after { content: ''; position: absolute; left: -1.25rem; top: 0; width: 2px; }
+  .ck__list::before { bottom: 0; background: rgb(206 10 38 / 0.45); }
+  .ck__list::after { height: calc(var(--p) * 100%); background: linear-gradient(to bottom, #3a2a26, #ff7a2a); box-shadow: 0 0 10px rgb(255 122 42 / 0.6); transition: height 0.6s var(--ease-out); }
+  .ck__in {
+    grid-column: 2 / -1;
+    width: 100%;
+    min-height: 2.4rem;
+    padding: 0.5rem 0;
+    border: 0;
+    border-bottom: 1px dashed var(--rule);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    resize: vertical;
+    transition: border-color 0.2s;
+  }
+  .ck__in:focus { outline: none; border-bottom: 1px solid var(--steel); }
+  .ck__in::placeholder { color: var(--ink-3); }
+  .ck__list li.is-done .ck__n { color: #e0661f; }
+  .ck__meter { display: flex; align-items: center; gap: 0.8rem; color: var(--ink-3); width: 100%; }
+  .ck__bar { position: relative; flex: 1; max-width: 10rem; height: 2px; background: rgb(206 10 38 / 0.35); }
+  .ck__bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); background: #ff7a2a; box-shadow: 0 0 8px #ff7a2a; transition: width 0.6s var(--ease-out); }
+  .ck__note { color: var(--ink-3); font-size: var(--t-small); }
   .ck__n { font-size: clamp(2rem, 3.6vw, 3.4rem); font-weight: 300; font-stretch: 125%; color: var(--steel); line-height: 1; letter-spacing: -0.04em; }
   .ck__k { font-size: var(--t-h3); font-weight: 700; font-stretch: 84%; }
   .ck__v { color: var(--ink-2); }
@@ -57,5 +87,7 @@ const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for q
     .ck__head { position: static; }
     .ck__list li { grid-template-columns: 3.25rem 1fr; }
     .ck__v { grid-column: 2; }
+    .ck__in { grid-column: 2; }
+    .ck__list::before, .ck__list::after { left: -0.6rem; }
   }
 </style>
