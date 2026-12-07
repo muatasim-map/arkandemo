@@ -30,9 +30,13 @@ export function initHero() {
   for (let i = 0; i <= REST; i++) push(i);
   for (let i = REST; i < N; i += 6) push(i);
   for (let i = 0; i < N; i++) push(i);
+  // Stage 1 (the draw-in frames) loads at once. The rest waits for release(), which
+  // start() calls as the intro hands over, so the first screen has the bandwidth to itself.
+  const stage1 = REST + 1;
+  let open = false;
   let next = 0;
   const pump = () => {
-    if (next >= order.length) return;
+    if (next >= (open ? order.length : stage1)) return;
     const i = order[next++];
     const img = new Image();
     img.decoding = 'async';
@@ -43,6 +47,13 @@ export function initHero() {
     }).catch(() => {}).finally(pump);
   };
   for (let k = 0; k < 6; k++) pump();
+  const release = () => {
+    if (open) return;
+    open = true;
+    const go = () => { for (let k = 0; k < 6; k++) pump(); };
+    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1000 });
+    else setTimeout(go, 300);
+  };
 
   /* ---- Drawing ---------------------------------------------------------- */
   const state = { f: 0 };
@@ -147,6 +158,7 @@ export function initHero() {
   return {
     /** Called once the intro has cleared: the plant draws itself in, then scroll takes over. */
     start() {
+      release();
       gsap.to(state, {
         f: REST,
         duration: 1.9,
