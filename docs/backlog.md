@@ -19,6 +19,11 @@ Items needing Arkan's input live in [qa-report.md](qa-report.md). Sound is plann
 6. **Hero mouse parallax.** A few pixels of depth between the headline and the plant. Desktop only.
 7. **Docs refresh:** update the walkthrough in `README.md` and rewrite or retire `docs/creative-direction.md`.
 
+## Arabic
+
+- **Native review of the `/ar/` copy** (`docs/arabic-review.md`: story lines first, then the `// REVIEW` lines). Then decide whether to translate the division and legal pages.
+- **Real-device RTL QA** (iOS Safari, Android Chrome): hero index panel and beats, film, cookie bar and WhatsApp button on the left.
+
 ## Division pages (5)
 
 8. **Content depth.** Use only the approved copy in `src/data/divisions.ts`. A design pass could add a sticky service index, a scope diagram and stronger section rhythm.

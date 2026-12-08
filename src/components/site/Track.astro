@@ -10,13 +10,16 @@ const STOPS = [
   ['top', 'START'], ['clients', 'CLIENTS'], ['divisions', 'DIVISIONS'], ['about', 'ABOUT'],
   ['enquire', 'CHECKLIST'], ['contact', 'QUOTE'], ['reach', 'CONTACT'],
 ] as const;
+import { langOf, tr } from '../../i18n';
+const lang = langOf(Astro.url);
+const t = (s: string) => tr(lang, s);
 ---
-<nav class="tr" id="tr" aria-label="Page sections">
+<nav class="tr" id="tr" aria-label={t('Page sections')}>
   <canvas class="tr__fx" id="tr-fx" aria-hidden="true"></canvas>
   <ol class="tr__stops">
     {STOPS.map(([id, label], i) => (
       <li>
-        <a class="tr__tick" href={`#${id}`} data-sec={id} data-label={`${String(i + 1).padStart(2, '0')} · ${label}`} aria-label={label}></a>
+        <a class="tr__tick" href={`#${id}`} data-sec={id} data-label={`${String(i + 1).padStart(2, '0')} · ${t(label)}`} aria-label={t(label)}></a>
       </li>
     ))}
   </ol>

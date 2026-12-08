@@ -12,6 +12,7 @@ import Float from '../components/site/Float.astro';
 import Transition from '../components/site/Transition.astro';
 import Consent from '../components/site/Consent.astro';
 import { company, siteUrl, contact } from '../data/company';
+import { langOf, tr, UI_AR } from '../i18n';
 
 interface Props {
   title: string;
@@ -19,12 +20,18 @@ interface Props {
   path?: string;
   schema?: Record<string, unknown>;
   intro?: boolean;
+  /** Paths of the English and Arabic versions of this page, when both exist (hreflang). */
+  alt?: { en: string; ar: string };
 }
 
-const { title, description, path, schema, intro = true } = Astro.props;
+const { title, description, path, schema, intro = true, alt } = Astro.props;
+const lang = langOf(Astro.url);
+const ar = lang === 'ar';
 const here = path ?? Astro.url.pathname;
 const canonical = new URL(here, siteUrl).toString();
-const fullTitle = here === '/' ? `${company.name} | ${title}` : `${title} | ${company.name}`;
+const isHome = here === '/' || here === '/ar/';
+const brand = ar ? company.nameAr : company.name;
+const fullTitle = isHome ? `${brand} | ${title}` : `${title} | ${brand}`;
 const ogImage = new URL('/og.png', siteUrl).toString();
 
 const org: Record<string, unknown> = {
@@ -55,20 +62,23 @@ const graph = {
   '@context': 'https://schema.org',
   '@graph': [
     org,
-    { '@type': 'WebSite', '@id': `${siteUrl}/#website`, url: siteUrl + '/', name: company.name, publisher: { '@id': `${siteUrl}/#organization` }, inLanguage: 'en' },
+    { '@type': 'WebSite', '@id': `${siteUrl}/#website`, url: siteUrl + '/', name: company.name, publisher: { '@id': `${siteUrl}/#organization` }, inLanguage: lang },
     ...(schema ? [schema] : []),
   ],
 };
 ---
 
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang={lang} dir={ar ? 'rtl' : 'ltr'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alt && <link rel="alternate" hreflang="en" href={new URL(alt.en, siteUrl).toString()} />}
+    {alt && <link rel="alternate" hreflang="ar" href={new URL(alt.ar, siteUrl).toString()} />}
+    {alt && <link rel="alternate" hreflang="x-default" href={new URL(alt.en, siteUrl).toString()} />}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -76,8 +86,11 @@ const graph = {
     <meta name="theme-color" content="#050a12" />
     <link rel="preload" href="/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/plex-mono-500.woff2" as="font" type="font/woff2" crossorigin />
+    {ar && <link rel="preload" href="/fonts/noto-kufi-arabic-var.woff2" as="font" type="font/woff2" crossorigin />}
+    {ar && <link rel="preload" href="/fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin />}
 
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={ar ? 'ar_SA' : 'en_US'} />
     <meta property="og:site_name" content={company.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -111,7 +124,7 @@ const graph = {
     </script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{tr(lang, 'Skip to content')}</a>
     {intro && <Intro />}
     <Transition />
     <Cursor />
@@ -123,6 +136,7 @@ const graph = {
     <Float />
     <Consent />
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    {ar && <script is:inline define:vars={{ ui: UI_AR }}>window.__i18n = ui;</script>}
     <script>
       import '../scripts/site/main.ts';
     </script>

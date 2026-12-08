@@ -1,3 +1,4 @@
+import { T, hasArabic } from './i18n';
 import { gsap } from 'gsap';
 import { Flip } from 'gsap/Flip';
 
@@ -22,6 +23,7 @@ const T_HANDOFF = 7.2;
 const T_END = 8.0;
 
 function scramble(el: HTMLElement, text: string, dur: number) {
+  if (hasArabic(text)) { el.textContent = text; return gsap.to({}, { duration: dur }); }
   const o = { p: 0 };
   return gsap.to(o, {
     p: 1,
@@ -232,7 +234,7 @@ export function runIntro(): Promise<void> {
     });
 
     // 1.2: the burn. Counter and readouts follow the spark; the camera creeps in.
-    tl.add(() => { tag.textContent = 'LINE 01 — STARTING'; }, T_BURN)
+    tl.add(() => { tag.textContent = T('LINE 01 — STARTING'); }, T_BURN)
       .to(count, { opacity: 1, duration: 0.4 }, T_BURN)
       .to(fuse, { p: 1, duration: T_IGNITE - T_BURN, ease: 'power1.in', onUpdate: follow }, T_BURN)
       .to(stage, { scale: phone ? 1.03 : 1.06, duration: T_IGNITE - T_BURN, ease: 'sine.in' }, T_BURN)
@@ -272,7 +274,7 @@ export function runIntro(): Promise<void> {
         const below = r.bottom + 28;
         line.style.top = `${below}px`;
         tag.style.top = `${below + 18}px`;
-        tag.textContent = 'LINE 01 — RUNNING';
+        tag.textContent = T('LINE 01 — RUNNING');
         tag.classList.add('is-live');
       }, T_IGNITE + 0.3)
       .to(lc, { scaleX: 1, duration: 1, ease: 'power4.out' }, T_IGNITE + 0.3)

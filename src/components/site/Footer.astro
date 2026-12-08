@@ -6,6 +6,10 @@
 import { company, contact, quality } from '../../data/company';
 import { divisions } from '../../data/divisions';
 import { info } from '../../data/demo';
+import { langOf, tr, lh } from '../../i18n';
+const lang = langOf(Astro.url);
+const t = (s: string) => tr(lang, s);
+const ar = lang === 'ar';
 const year = new Date().getFullYear();
 ---
 <footer class="ft" data-tone="night">
@@ -15,46 +19,46 @@ const year = new Date().getFullYear();
   <div class="wrap ft__in">
     <div class="ft__top">
       <div class="ft__col ft__col--lead">
-        <p class="mono ft__label">The line is running</p>
+        <p class="mono ft__label">{t('The line is running')}</p>
         <a class="ft__mail" href={`mailto:${contact.email}`}>
           <span class="roll"><span>{contact.email}</span><span aria-hidden="true">{contact.email}</span></span>
         </a>
         <address class="ft__addr">
-          {contact.addressLines.map((l) => <span>{l}</span>)}
+          {contact.addressLines.map((l) => <span>{t(l)}</span>)}
         </address>
       </div>
 
-      <nav class="ft__col" aria-label="Divisions">
-        <p class="mono ft__label">Divisions</p>
+      <nav class="ft__col" aria-label={t('Divisions')}>
+        <p class="mono ft__label">{t('Divisions')}</p>
         <ul>
           {divisions.map((d) => (
-            <li><a href={`/divisions/${d.slug}/`}><span class="roll"><span>{d.name}</span><span aria-hidden="true">{d.name}</span></span></a></li>
+            <li><a href={`/divisions/${d.slug}/`}><span class="roll"><span>{t(d.name)}</span><span aria-hidden="true">{t(d.name)}</span></span></a></li>
           ))}
         </ul>
       </nav>
 
       <div class="ft__col">
-        <p class="mono ft__label">Company</p>
+        <p class="mono ft__label">{t('Company')}</p>
         <ul>
-          <li><a href="/#about">About</a></li>
-          <li><a href="/#clients">Clients</a></li>
-          <li><a href="/#enquire">Request a Quote</a></li>
-          {info.careersHref && <li><a href={info.careersHref} data-cursor="Email">Careers</a></li>}
+          <li><a href={lh(lang, '/#about')}>{t('About')}</a></li>
+          <li><a href={lh(lang, '/#clients')}>{t('Clients')}</a></li>
+          <li><a href={lh(lang, '/#enquire')}>{t('Request a Quote')}</a></li>
+          {info.careersHref && <li><a href={info.careersHref} data-cursor="Email">{t('Careers')}</a></li>}
           {info.linkedin.v && <li><button type="button" data-todo="LinkedIn" class="ft__ar">LinkedIn</button></li>}
-          <li><button type="button" data-todo="Arabic version" class="ft__ar"><span class="ar" lang="ar">العربية</span></button></li>
+          <li>{ar ? <a href="/" class="ft__ar" hreflang="en" lang="en">English</a> : <a href="/ar/" class="ft__ar" hreflang="ar" lang="ar"><span class="ar">العربية</span></a>}</li>
         </ul>
       </div>
     </div>
 
     <div class="ft__legal mono">
       <span>© {year} {company.legalName}</span>
-      <span>{quality.iso}</span>
-      {info.cr.v && <span>CR {info.cr.v}{info.cr.demo ? ' (placeholder)' : ''}</span>}
-      {info.vat.v && <span>VAT {info.vat.v}{info.vat.demo ? ' (placeholder)' : ''}</span>}
-      <nav class="ft__laws" aria-label="Legal">
-        <a href="/privacy/">Privacy</a>
-        <a href="/terms/">Terms</a>
-        <a href="/cookies/">Cookies</a>
+      <span>{t(quality.iso)}</span>
+      {info.cr.v && <span>CR {info.cr.v}{info.cr.demo ? ` ${t('(placeholder)')}` : ''}</span>}
+      {info.vat.v && <span>VAT {info.vat.v}{info.vat.demo ? ` ${t('(placeholder)')}` : ''}</span>}
+      <nav class="ft__laws" aria-label={t('Legal')}>
+        <a href="/privacy/">{t('Privacy')}</a>
+        <a href="/terms/">{t('Terms')}</a>
+        <a href="/cookies/">{t('Cookies')}</a>
       </nav>
     </div>
   </div>

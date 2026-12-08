@@ -1,3 +1,4 @@
+import { hasArabic } from './i18n';
 import { gsap } from 'gsap';
 
 /**
@@ -8,6 +9,7 @@ import { gsap } from 'gsap';
 const GLYPHS = '01#/<>_|=+';
 
 function scramble(el: HTMLElement, text: string) {
+  if (hasArabic(text)) return;
   const o = { p: 0 };
   gsap.killTweensOf(o);
   gsap.to(o, {

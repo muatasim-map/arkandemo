@@ -4,15 +4,17 @@
  * choice is stored so that anything added later (a live map, analytics) can
  * check it first. Decline is the default: nothing loads without Accept.
  */
+import { langOf, tr } from '../../i18n';
+const t = (s: string) => tr(langOf(Astro.url), s);
 ---
-<div class="ck-bar" id="consent" role="dialog" aria-label="Cookie notice" hidden>
+<div class="ck-bar" id="consent" role="dialog" aria-label={t('Cookie notice')} hidden>
   <p>
-    This site uses no tracking or advertising cookies. A live map or analytics may be added later, and only with your consent.
-    <a href="/cookies/">Cookie notice</a>
+    {t('This site uses no tracking or advertising cookies. A live map or analytics may be added later, and only with your consent.')}
+    <a href="/cookies/">{t('Cookie notice')}</a>
   </p>
   <div class="ck-bar__acts">
-    <button type="button" class="ck-bar__b" data-consent="declined">Decline</button>
-    <button type="button" class="ck-bar__b ck-bar__b--yes" data-consent="accepted">Accept</button>
+    <button type="button" class="ck-bar__b" data-consent="declined">{t('Decline')}</button>
+    <button type="button" class="ck-bar__b ck-bar__b--yes" data-consent="accepted">{t('Accept')}</button>
   </div>
 </div>
 <script>

@@ -1,6 +1,9 @@
 ---
 import { existsSync } from 'node:fs';
 import { company, quality, sectors } from '../../data/company';
+import { langOf, tr, lh } from '../../i18n';
+const lang = langOf(Astro.url);
+const t = (s: string) => tr(lang, s);
 
 // Sector artwork: original line drawings in a light 2.5D (oblique) projection,
 // one per sector. viewBox 120x90, ground at y=84. Faces carry a faint tonal fill
@@ -126,11 +129,11 @@ const hasLogo = !!VISION_LOGO;
 ---
 <section class="ab section" id="about" data-tone="day" aria-labelledby="ab-h">
   <div class="wrap ab__grid">
-    <p class="mono eyebrow" data-rise>About Arkan</p>
-    <h2 class="ab__statement" id="ab-h" data-fill>{company.about}</h2>
+    <p class="mono eyebrow" data-rise>{t('About Arkan')}</p>
+    <h2 class="ab__statement" id="ab-h" data-fill>{t(company.about)}</h2>
 
     <div class="ab__sectors">
-      <p class="mono ab__label" data-rise>Sectors we serve</p>
+      <p class="mono ab__label" data-rise>{t('Sectors we serve')}</p>
       <ol class="ab__list">
         {sectors.map((s, i) => (
           <li data-rise style={`--i:${i % 3}`}>
@@ -145,7 +148,7 @@ const hasLogo = !!VISION_LOGO;
                 <circle class="ab__flow" r="2.4" style={`offset-path:path('${ART[s].flow}')`} />
               </svg>
             )}
-            <span class="mono">{String(i + 1).padStart(2, '0')}</span><span class="ab__sector">{s}</span>
+            <span class="mono">{String(i + 1).padStart(2, '0')}</span><span class="ab__sector">{t(s)}</span>
           </li>
         ))}
       </ol>
@@ -155,19 +158,19 @@ const hasLogo = !!VISION_LOGO;
       <div class="ab__vision">
         <div class="ab__vision-logo">
           {hasLogo
-            ? <img src={VISION_LOGO} alt="Saudi Vision 2030" width="469" height="315" decoding="async" />
-            : <span class="ab__cred-ph mono">Vision 2030 logo<br />(awaiting Arkan's file)</span>}
+            ? <img src={VISION_LOGO} alt={t('Saudi Vision 2030')} width="469" height="315" decoding="async" />
+            : <span class="ab__cred-ph mono">{t('Vision 2030 logo')}<br />{t("(awaiting Arkan's file)")}</span>}
         </div>
         <div class="ab__vision-copy">
-          <p class="mono ab__cred-k">National vision</p>
-          <p class="ab__vision-line">{quality.vision}.</p>
-          <p class="ab__vision-sub">Operation, maintenance and industrial services across the six sectors above.</p>
+          <p class="mono ab__cred-k">{t('National vision')}</p>
+          <p class="ab__vision-line">{t(quality.vision)}.</p>
+          <p class="ab__vision-sub">{t('Operation, maintenance and industrial services across the six sectors above.')}</p>
         </div>
       </div>
       <div class="ab__iso">
-        <p class="mono ab__cred-k">Quality</p>
+        <p class="mono ab__cred-k">{t('Quality')}</p>
         {ISO_STD && <p class="ab__iso-big" aria-hidden="true"><span class="mono">ISO</span>{ISO_STD}</p>}
-        <p class="ab__iso-v">{quality.iso}.</p>
+        <p class="ab__iso-v">{t(quality.iso)}.</p>
       </div>
     </div>
   </div>

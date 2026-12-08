@@ -1,11 +1,14 @@
 ---
 import { clients } from '../../data/company';
+import { langOf, tr } from '../../i18n';
+const lang = langOf(Astro.url);
+const t = (s: string) => tr(lang, s);
 ---
 <section class="cl section" id="clients" data-tone="day" aria-labelledby="cl-h">
   <div class="wrap">
     <div class="cl__head">
-      <p class="mono eyebrow" data-rise>Clients</p>
-      <h2 class="h2" id="cl-h" data-split>Working with the names <em>behind</em> Saudi industry.</h2>
+      <p class="mono eyebrow" data-rise>{t('Clients')}</p>
+      <h2 class="h2" id="cl-h" data-split set:html={t('Working with the names <em>behind</em> Saudi industry.')} />
     </div>
     <ul class="cl__grid" data-wave>
       {clients.map((c, i) => (

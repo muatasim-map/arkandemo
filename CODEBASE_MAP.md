@@ -18,6 +18,7 @@ Where things live. Read [AGENTS.md](AGENTS.md) first for the rules and status. A
 | Fuse scroll tracker | `src/components/site/Track.astro` (`STOPS`), `src/scripts/site/track.ts` |
 | Page transition overlay | `src/components/site/Transition.astro`, `src/scripts/site/transition.ts` |
 | SVG system (stroke tiers, colour meaning, shared icons) | `docs/svg-system.md`, `--svg-*` / `--lit*` tokens in `src/styles/site.css`, `src/data/icons.ts` |
+| Arabic home page (`/ar/`, RTL) | `src/pages/ar/index.astro`, `src/i18n/ar.ts` (all Arabic copy; English string = key), `src/i18n/index.ts` (`tr`, `lh`, `langOf`), `src/scripts/site/i18n.ts` (`T`, script strings from `window.__i18n`), `html[dir='rtl']` block at the end of `src/styles/site.css`, review list `docs/arabic-review.md` |
 | Section seams (curtains, tone washes) | `src/scripts/site/seams.ts`, `.seam-*` in `src/styles/site.css` |
 | Scope builder (Request a quote) | `src/components/site/Checklist.astro`, `src/scripts/site/home.ts` (`scopeBuilder`), `src/data/home.ts` (`checklist`) |
 | Tone shifts, tab title, map draw, eyebrow scramble | `src/scripts/site/home.ts` |

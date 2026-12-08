@@ -7,6 +7,9 @@
  * only after cookie consent.
  */
 import { info } from '../../data/demo';
+import { langOf, tr, lh } from '../../i18n';
+const lang = langOf(Astro.url);
+const t = (s: string) => tr(lang, s);
 
 // Real outlines from Natural Earth 1:50m (public domain), via tools/map_ksa.py.
 import { ksaPath, neighbourPaths, jubail, jubailDots, project } from '../../data/ksaMap';
@@ -16,42 +19,42 @@ const lines = Array.from({ length: 12 }, (_, i) => i);
 <section class="rc section" id="reach" data-tone="night" aria-labelledby="rc-h">
   <div class="wrap rc__grid">
     <div class="rc__info">
-      <p class="mono eyebrow" data-rise>Contact</p>
-      <h2 class="h2" id="rc-h" data-split>Reach <em>Arkan</em>.</h2>
+      <p class="mono eyebrow" data-rise>{t('Contact')}</p>
+      <h2 class="h2" id="rc-h" data-split set:html={t('Reach <em>Arkan</em>.')} />
 
       <dl class="rc__list">
         <div data-rise>
-          <dt class="mono">Email</dt>
+          <dt class="mono">{t('Email')}</dt>
           <dd><a href={`mailto:${info.email}`}>{info.email}</a></dd>
         </div>
         {info.phone.v && (
           <div data-rise>
-            <dt class="mono">Phone</dt>
+            <dt class="mono">{t('Phone')}</dt>
             <dd>
-              <span class="rc__soft" data-todo="Click to call" tabindex="0" role="button">{info.phone.v}</span>
-              {info.phone.demo && <small class="mono">placeholder</small>}
+              <span class="rc__soft" dir="ltr" data-todo={t('Click to call')} tabindex="0" role="button">{info.phone.v}</span>
+              {info.phone.demo && <small class="mono">{t('placeholder')}</small>}
             </dd>
           </div>
         )}
         <div data-rise>
-          <dt class="mono">Address</dt>
+          <dt class="mono">{t('Address')}</dt>
           <dd>
             <address>
-              {info.addressLines.map((l) => <span>{l}</span>)}
+              {info.addressLines.map((l) => <span>{t(l)}</span>)}
             </address>
           </dd>
         </div>
         {info.hours.v && (
           <div data-rise>
-            <dt class="mono">Hours</dt>
-            <dd>{info.hours.v}</dd>
+            <dt class="mono">{t('Hours')}</dt>
+            <dd>{t(info.hours.v)}</dd>
           </div>
         )}
       </dl>
     </div>
 
-    <figure class="rc__map" data-rise data-cursor-mode="reticle" data-cursor="AL JUBAIL">
-      <svg viewBox="0 0 880 680" overflow="hidden" role="img" aria-label="Map of Saudi Arabia with a marker at Al Jubail, Eastern Province">
+    <figure class="rc__map" data-rise data-cursor-mode="reticle" data-cursor={t('AL JUBAIL')}>
+      <svg viewBox="0 0 880 680" overflow="hidden" role="img" aria-label={t('Map of Saudi Arabia with a marker at Al Jubail, Eastern Province')}>
         <g class="rc__grid-lines" aria-hidden="true">
           {lines.map((i) => <path d={`M${i * 80} 0V680`} />)}
           {lines.slice(0, 9).map((i) => <path d={`M0 ${i * 80}H880`} />)}
@@ -62,8 +65,8 @@ const lines = Array.from({ length: 12 }, (_, i) => i);
         <g class="rc__nb" aria-hidden="true">
           {neighbourPaths.map((d) => <path d={d} />)}
         </g>
-        <text class="rc__sea" x={sea.red.x} y={sea.red.y} transform={`rotate(52 ${sea.red.x} ${sea.red.y})`}>RED SEA</text>
-        <text class="rc__sea" x={sea.gulf.x} y={sea.gulf.y} transform={`rotate(-22 ${sea.gulf.x} ${sea.gulf.y})`}>ARABIAN GULF</text>
+        <text class="rc__sea" x={sea.red.x} y={sea.red.y} transform={`rotate(52 ${sea.red.x} ${sea.red.y})`}>{t('RED SEA')}</text>
+        <text class="rc__sea" x={sea.gulf.x} y={sea.gulf.y} transform={`rotate(-22 ${sea.gulf.x} ${sea.gulf.y})`}>{t('ARABIAN GULF')}</text>
         <path class="rc__land" d={ksaPath} />
         <g class="rc__dots" clip-path="url(#rc-ksa)" aria-hidden="true">
           {jubailDots.map(([x, y, o]) => <circle cx={x} cy={y} r="1.6" style={`opacity:${o}`} />)}
@@ -74,13 +77,13 @@ const lines = Array.from({ length: 12 }, (_, i) => i);
           <circle class="rc__pulse rc__pulse--2" r="14" />
           <circle r="6" />
           <path class="rc__lead" d="M8 -4 L70 -52 H190" />
-          <text x="78" y="-60" class="rc__city">AL JUBAIL</text>
-          <text x="78" y="-42" class="rc__sub">EASTERN PROVINCE</text>
+          <text x="78" y="-60" class="rc__city">{t('AL JUBAIL')}</text>
+          <text x="78" y="-42" class="rc__sub">{t('EASTERN PROVINCE')}</text>
           <text x="78" y="-24" class="rc__sub rc__coord" data-t="27.00°N 49.66°E">27.00°N 49.66°E</text>
         </g>
         </g>
       </svg>
-      <figcaption class="mono">Map outline only. A live map loads after cookie consent.</figcaption>
+      <figcaption class="mono">{t('Map outline only. A live map loads after cookie consent.')}</figcaption>
     </figure>
   </div>
 </section>

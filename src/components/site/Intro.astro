@@ -11,6 +11,8 @@
  * wordmarks rise letter by letter from the raster itself. Nothing is redrawn.
  */
 import { logoTrace } from '../../data/logoTrace';
+import { langOf, tr } from '../../i18n';
+const t = (s: string) => tr(langOf(Astro.url), s);
 
 const W = 1328, H = 720;
 // Source-pixel boxes inside the 1328x720 logo: x, y, w, h.
@@ -38,7 +40,7 @@ const TICK = 'ARKAN SAUDI ◆ OPERATION ◆ MAINTENANCE ◆ FABRICATION ◆ SUPP
   <i class="intro__cx intro__cx--bl"></i><i class="intro__cx intro__cx--br"></i>
 
   <div class="intro__stage">
-    <p class="intro__tag mono" id="intro-tag">LINE 01 — STOPPED</p>
+    <p class="intro__tag mono" id="intro-tag">{t('LINE 01 — STOPPED')}</p>
 
     <canvas class="intro__fx" id="intro-fx"></canvas>
     <div class="intro__line" id="intro-line">
@@ -61,16 +63,18 @@ const TICK = 'ARKAN SAUDI ◆ OPERATION ◆ MAINTENANCE ◆ FABRICATION ◆ SUPP
     </div>
 
     <ul class="intro__reads mono" id="intro-reads">
-      {LOG.map(([label, status]) => (
-        <li data-t={`${label} ${'.'.repeat(LOG_W - label.length)} ${status}`} data-p={`${label} ${'.'.repeat(LOG_W - label.length)} --`}></li>
-      ))}
+      {LOG.map(([en, st]) => {
+        const label = t(en), status = t(st);
+        const dots = '.'.repeat(Math.max(3, LOG_W - [...label].length));
+        return <li data-t={`${label} ${dots} ${status}`} data-p={`${label} ${dots} --`}></li>;
+      })}
     </ul>
     <p class="intro__count mono" id="intro-count">000</p>
   </div>
 
   <i class="intro__flash" id="intro-flash"></i>
-  <div class="intro__ticker mono"><span>{TICK}{TICK}</span></div>
-  <span class="intro__skip mono">SKIP ↵</span>
+  <div class="intro__ticker mono"><span>{t(TICK)}{t(TICK)}</span></div>
+  <span class="intro__skip mono">{t('SKIP ↵')}</span>
 </div>
 
 <style is:global>

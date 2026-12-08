@@ -1,3 +1,4 @@
+import { T, hasArabic } from './i18n';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -12,6 +13,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 const GLYPHS = '01#/<>_|=+';
 
 function scramble(el: Element, text: string, dur = 0.5) {
+  if (hasArabic(text)) { el.textContent = text; return; }
   const o = { p: 0 };
   gsap.to(o, {
     p: 1,
@@ -69,9 +71,9 @@ function tabTitle() {
   let t = 0;
   document.addEventListener('visibilitychange', () => {
     clearTimeout(t);
-    if (document.hidden) document.title = '■ LINE 01 — STOPPED';
+    if (document.hidden) document.title = '■ ' + T('LINE 01 — STOPPED');
     else {
-      document.title = '▶ LINE 01 — RUNNING';
+      document.title = '▶ ' + T('LINE 01 — RUNNING');
       t = window.setTimeout(() => { document.title = base; }, 1400);
     }
   });

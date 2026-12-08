@@ -20,6 +20,9 @@ const TICKS = Array.from({ length: 8 }, (_, i) => {
   return `M${(420 + 44 * s).toFixed(1)} ${(130 - 44 * c).toFixed(1)}L${(420 + 52 * s).toFixed(1)} ${(130 - 52 * c).toFixed(1)}`;
 });
 import { WHATSAPP } from '../../data/icons';
+import { langOf, tr, lh } from '../../i18n';
+const lang = langOf(Astro.url);
+const t = (s: string) => tr(lang, s);
 ---
 <section class="bd" id="contact" data-tone="night" aria-labelledby="bd-h">
   <svg class="bd__art" viewBox="0 0 600 400" aria-hidden="true" data-rise>
@@ -56,19 +59,19 @@ import { WHATSAPP } from '../../data/icons';
     <circle class="bd__dot bd__dot--3" r="5" style={`offset-path:path('${FLOW}')`} />
   </svg>
   <div class="wrap bd__in">
-    <p class="mono bd__eyebrow">Line down, or a shutdown coming?</p>
+    <p class="mono bd__eyebrow">{t('Line down, or a shutdown coming?')}</p>
     <h2 class="bd__h" id="bd-h">
-      <span class="bd__line" data-stretch>Line down?</span>
-      <span class="bd__line bd__line--2" data-stretch>Talk to Arkan.</span>
+      <span class="bd__line" data-stretch>{t('Line down?')}</span>
+      <span class="bd__line bd__line--2" data-stretch>{t('Talk to Arkan.')}</span>
     </h2>
     <div class="bd__acts">
-      <a class="btn btn--light" href="/#enquire">
-        <span class="roll"><span>Request a Quote</span><span aria-hidden="true">Request a Quote</span></span>
+      <a class="btn btn--light" href={lh(lang, '/#enquire')}>
+        <span class="roll"><span>{t('Request a Quote')}</span><span aria-hidden="true">{t('Request a Quote')}</span></span>
         <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
       </a>
-      <button class="btn btn--ghost" type="button" data-todo="WhatsApp (number not supplied yet)">
+      <button class="btn btn--ghost" type="button" data-todo={t('WhatsApp (number not supplied yet)')}>
         <svg class="btn__arrow btn__arrow--icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d={WHATSAPP} /></svg>
-        <span class="roll"><span>WhatsApp</span><span aria-hidden="true">WhatsApp</span></span>
+        <span class="roll"><span>{t('WhatsApp')}</span><span aria-hidden="true">{t('WhatsApp')}</span></span>
       </button>
     </div>
   </div>

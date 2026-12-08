@@ -1,20 +1,24 @@
 ---
 import { company, contact, nav2 } from '../../data/company';
+import { langOf, tr, lh } from '../../i18n';
+const lang = langOf(Astro.url);
+const t = (s: string) => tr(lang, s);
+const ar = lang === 'ar';
 ---
 <header class="hd" id="hd" data-tone="night">
   <div class="hd__bar wrap">
-    <a class="hd__brand" href="/" aria-label={`${company.name}, home`}>
+    <a class="hd__brand" href={lh(lang, '/')} aria-label={ar ? `${company.nameAr}، الرئيسية` : `${company.name}, home`}>
       <img class="hd__logo hd__logo--light" id="hd-logo" src="/brand/arkan-logo-light-332.webp" width="332" height="180" alt="" decoding="async" />
       <img class="hd__logo hd__logo--ink" src="/brand/arkan-logo-ink-332.webp" width="332" height="180" alt="" decoding="async" />
     </a>
 
-    <nav class="hd__nav" aria-label="Primary">
+    <nav class="hd__nav" aria-label={t('Primary')}>
       <ul>
         {nav2.map((n, i) => (
           <li>
-            <a class="hd__link" href={n.href}>
+            <a class="hd__link" href={lh(lang, n.href)}>
               <span class="hd__idx mono">{String(i + 1).padStart(2, '0')}</span>
-              <span class="roll"><span>{n.label}</span><span aria-hidden="true">{n.label}</span></span>
+              <span class="roll"><span>{t(n.label)}</span><span aria-hidden="true">{t(n.label)}</span></span>
             </a>
           </li>
         ))}
@@ -22,14 +26,14 @@ import { company, contact, nav2 } from '../../data/company';
     </nav>
 
     <div class="hd__end">
-      <button class="hd__lang" type="button" data-todo="Arabic version" aria-label="Switch to Arabic">
-        <span class="ar">ع</span>
-      </button>
-      <a class="btn btn--signal hd__cta" href="/#enquire">
-        <span class="roll"><span>Request a Quote</span><span aria-hidden="true">Request a Quote</span></span>
+      {ar
+        ? <a class="hd__lang" href="/" hreflang="en" lang="en" aria-label="Switch to English" data-cursor="English"><span class="hd__lang-t">EN</span></a>
+        : <a class="hd__lang" href="/ar/" hreflang="ar" lang="ar" aria-label="العربية" data-cursor="العربية"><span class="ar">ع</span></a>}
+      <a class="btn btn--signal hd__cta" href={lh(lang, '/#enquire')}>
+        <span class="roll"><span>{t('Request a Quote')}</span><span aria-hidden="true">{t('Request a Quote')}</span></span>
       </a>
       <button class="hd__burger" type="button" aria-expanded="false" aria-controls="hd-menu" id="hd-burger">
-        <span class="sr">Menu</span>
+        <span class="sr">{t('Menu')}</span>
         <i aria-hidden="true"></i><i aria-hidden="true"></i>
       </button>
     </div>
@@ -39,14 +43,14 @@ import { company, contact, nav2 } from '../../data/company';
   <div class="hd__menu" id="hd-menu" hidden>
     <ul>
       {nav2.map((n, i) => (
-        <li style={`--i:${i}`}><a href={n.href}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{n.label}</a></li>
+        <li style={`--i:${i}`}><a href={lh(lang, n.href)}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{t(n.label)}</a></li>
       ))}
     </ul>
-    <a class="btn btn--signal hd__menu-cta" href="/#enquire">Request a Quote</a>
+    <a class="btn btn--signal hd__menu-cta" href={lh(lang, '/#enquire')}>{t('Request a Quote')}</a>
     <div class="hd__menu-foot" style="--i:5">
       <a class="hd__menu-mail" href={`mailto:${contact.email}`}>{contact.email}</a>
-      <p class="mono">{contact.addressLines[1]} · {contact.addressLines[2]}</p>
-      <p class="ar" lang="ar">{company.taglineAr}</p>
+      <p class="mono">{t(contact.addressLines[1])} · {t(contact.addressLines[2])}</p>
+      {!ar && <p class="ar" lang="ar">{company.taglineAr}</p>}
     </div>
   </div>
 </header>

@@ -7,8 +7,12 @@
  */
 import { company, sectors } from '../../data/company';
 import { beats, kinetic } from '../../data/home';
+import { langOf, tr, lh } from '../../i18n';
+const lang = langOf(Astro.url);
+const t = (s: string) => tr(lang, s);
+const ar = lang === 'ar';
 ---
-<section class="hero" id="top" data-tone="night" aria-label="Introduction">
+<section class="hero" id="top" data-tone="night" aria-label={t('Introduction')}>
   <div class="hero__stage" id="hero-stage">
     <img class="hero__poster" src="/hero/running.webp" width="1280" height="720" alt="" />
     <canvas class="hero__canvas" id="hero-canvas" aria-hidden="true"></canvas>
@@ -18,35 +22,35 @@ import { beats, kinetic } from '../../data/home';
     <div class="hero__ui wrap">
       <div class="hero__meta mono">
         <span><b>Arkan Al Tessa</b></span>
-        <span class="hero__meta-loc">Al Jubail · Eastern Province</span>
-        <span class="hero__frame" aria-hidden="true">Frame <b id="hero-frame">000</b> / 239</span>
+        <span class="hero__meta-loc">{t('Al Jubail · Eastern Province')}</span>
+        <span class="hero__frame" aria-hidden="true">{t('Frame')} <b id="hero-frame">000</b> / 239</span>
       </div>
 
       <div class="hero__intro" id="hero-intro">
         <h1 class="hero__h">
-          <span class="hero__h1">We keep Saudi industry</span>
-          <span class="hero__kin" aria-hidden="true"><span class="hero__word" id="hero-word">running.</span></span>
-          <span class="sr">running, equipped, supplied, staffed and moving.</span>
+          <span class="hero__h1">{t('We keep Saudi industry')}</span>
+          <span class="hero__kin" aria-hidden="true"><span class="hero__word" id="hero-word">{t('running')}.</span></span>
+          <span class="sr">{t('running, equipped, supplied, staffed and moving.')}</span>
         </h1>
-        <p class="hero__sub">{company.descriptor}</p>
-        <p class="hero__ar ar" lang="ar">{company.taglineAr}</p>
+        <p class="hero__sub">{t(company.descriptor)}</p>
+        {!ar && <p class="hero__ar ar" lang="ar">{company.taglineAr}</p>}
         <div class="hero__acts">
-          <a class="btn btn--signal" href="/#enquire">
-            <span class="roll"><span>Request a Quote</span><span aria-hidden="true">Request a Quote</span></span>
+          <a class="btn btn--signal" href={lh(lang, '/#enquire')}>
+            <span class="roll"><span>{t('Request a Quote')}</span><span aria-hidden="true">{t('Request a Quote')}</span></span>
             <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
           </a>
           <a class="btn btn--ghost" href="#divisions">
-            <span class="roll"><span>Our services</span><span aria-hidden="true">Our services</span></span>
+            <span class="roll"><span>{t('Our services')}</span><span aria-hidden="true">{t('Our services')}</span></span>
           </a>
         </div>
       </div>
 
-      <ol class="hero__index" id="hero-index" aria-label="Story chapters">
+      <ol class="hero__index" id="hero-index" aria-label={t('Story chapters')}>
         {beats.map((b, i) => (
           <li>
             <button type="button" data-beat={i} class:list={[{ 'is-on': i === 0 }]}>
               <span class="mono">{b.code}</span>
-              <span class="mono hero__index-l">{b.label}</span>
+              <span class="mono hero__index-l">{t(b.label)}</span>
               <i aria-hidden="true"></i>
             </button>
           </li>
@@ -56,12 +60,12 @@ import { beats, kinetic } from '../../data/home';
       <div class="hero__beats" id="hero-beats">
         {beats.slice(1).map((b, i) => (
           <article class="hero__beat" data-beat={i + 1}>
-            <p class="mono hero__beat-code"><span>{b.code}</span>{b.division ?? 'Sectors we serve'}</p>
-            <h2 class="hero__beat-t">{b.title}</h2>
-            {b.line && <p class="hero__beat-l">{b.line}</p>}
+            <p class="mono hero__beat-code"><span>{b.code}</span>{t(b.division ?? 'Sectors we serve')}</p>
+            <h2 class="hero__beat-t">{t(b.title)}</h2>
+            {b.line && <p class="hero__beat-l">{t(b.line)}</p>}
             {b.code === '06' && (
               <ul class="hero__sectors">
-                {sectors.map((s) => <li>{s}</li>)}
+                {sectors.map((s) => <li>{t(s)}</li>)}
               </ul>
             )}
           </article>
@@ -69,7 +73,7 @@ import { beats, kinetic } from '../../data/home';
       </div>
 
       <div class="hero__foot mono">
-        <span class="hero__cue"><i aria-hidden="true"></i>Scroll to run the line</span>
+        <span class="hero__cue"><i aria-hidden="true"></i>{t('Scroll to run the line')}</span>
       </div>
     </div>
   </div>

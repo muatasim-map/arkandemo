@@ -15,6 +15,7 @@
      inputs and running text ......... text   (dot only)
      [data-cursor-mode=reticle] ...... reticle (SVG sight; e.g. the contact map)
    ========================================================================= */
+import { T } from './i18n';
 import { gsap } from 'gsap';
 
 type Mode = '' | 'disc' | 'label' | 'magnet' | 'explore' | 'soon' | 'scroll' | 'snap' | 'text' | 'reticle';
@@ -101,7 +102,7 @@ export function initCursor() {
       mode = c.mode;
       target = c.target;
       cur.dataset.mode = mode;
-      label.textContent = c.label;
+      label.textContent = T(c.label);
       if (mode === 'magnet' && target) magnet = target;
     }
     // Colour from the section under the pointer.

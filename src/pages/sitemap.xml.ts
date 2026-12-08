@@ -4,6 +4,7 @@ import { siteUrl } from '../data/company';
 
 const pages: { path: string; priority: string; freq: string }[] = [
   { path: '/', priority: '1.0', freq: 'monthly' },
+  { path: '/ar/', priority: '0.9', freq: 'monthly' },
   ...divisions.map((d) => ({ path: `/divisions/${d.slug}/`, priority: '0.8', freq: 'monthly' })),
   { path: '/privacy/', priority: '0.2', freq: 'yearly' },
   { path: '/terms/', priority: '0.2', freq: 'yearly' },

@@ -3,6 +3,7 @@
    Frames load in passes (the draw-in, then every sixth, then the rest), and
    the canvas always shows the nearest loaded frame, so it never blanks.
    ========================================================================= */
+import { T } from './i18n';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { beats, HERO_FRAMES as N, HERO_REST as REST, kinetic } from '../../data/home';
@@ -166,7 +167,7 @@ export function initHero() {
     wi = (wi + 1) % kinetic.length;
     gsap.timeline()
       .to(word, { yPercent: -110, '--w': 62, duration: 0.42, ease: 'power3.in' })
-      .add(() => { word.textContent = kinetic[wi] + '.'; })
+      .add(() => { word.textContent = T(kinetic[wi]) + '.'; })
       .fromTo(word, { yPercent: 110, '--w': 62 }, { yPercent: 0, '--w': 125, duration: 0.8, ease: 'expo.out' });
   };
 

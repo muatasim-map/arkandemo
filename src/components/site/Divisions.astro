@@ -9,6 +9,9 @@
  */
 import { divisions } from '../../data/divisions';
 import { panels } from '../../data/home';
+import { langOf, tr } from '../../i18n';
+const lang = langOf(Astro.url);
+const t = (s: string) => tr(lang, s);
 
 // Tiny line icons for the film rail, one per division (viewBox 16x16).
 const RAIL_ICON: Record<string, string[]> = {
@@ -23,11 +26,10 @@ const stops = panels.map((p) => ({ p, d: divisions.find((x) => x.slug === p.slug
 ---
 <section class="dv" id="divisions" aria-labelledby="dv-h">
   <div class="dv__head wrap section" data-tone="day">
-    <p class="mono eyebrow" data-rise>Five divisions · twenty services</p>
-    <h2 class="h2" id="dv-h" data-split>One contractor for the <em>whole</em> stoppage.</h2>
+    <p class="mono eyebrow" data-rise>{t('Five divisions · twenty services')}</p>
+    <h2 class="h2" id="dv-h" data-split set:html={t('One contractor for the <em>whole</em> stoppage.')} />
     <p class="lede" data-rise>
-      Maintenance, fabrication, procurement, manpower and logistics are usually bought from five
-      different companies. At Arkan they are five divisions of one.
+      {t('Maintenance, fabrication, procurement, manpower and logistics are usually bought from five different companies. At Arkan they are five divisions of one.')}
     </p>
   </div>
 
@@ -40,34 +42,34 @@ const stops = panels.map((p) => ({ p, d: divisions.find((x) => x.slug === p.slug
         <article class="fm__stop" data-stop={i} aria-labelledby={`fm-${i}`}>
           <picture class="fm__still">
             <source media="(max-width: 860px)" srcset={`/divisions/film/still/${p.film}-m.webp`} />
-            <img src={p.image} alt={p.imageAlt} width="1600" height="900" loading="lazy" decoding="async" />
+            <img src={p.image} alt={t(p.imageAlt)} width="1600" height="900" loading="lazy" decoding="async" />
           </picture>
           <div class="fm__text">
-            <p class="mono fm__idx"><span>{d.index}</span> / 05 · {d.short}</p>
+            <p class="mono fm__idx"><span>{d.index}</span> / 05 · {t(d.short)}</p>
             <h3 class="fm__verb" id={`fm-${i}`}>
-              <span class="fm__mask"><span class="fm__verb-w">{p.verb}</span></span>
-              <span class="fm__mask"><span class="fm__name">{d.name}</span></span>
+              <span class="fm__mask"><span class="fm__verb-w">{t(p.verb)}</span></span>
+              <span class="fm__mask"><span class="fm__name">{t(d.name)}</span></span>
             </h3>
-            <p class="fm__lede">{d.lede}</p>
+            <p class="fm__lede">{t(d.lede)}</p>
             <ul class="fm__svc">
               {d.services.map((s, k) => (
-                <li style={`--k:${k}`}><span class="mono">{d.index}.{k + 1}</span>{s.name}</li>
+                <li style={`--k:${k}`}><span class="mono">{d.index}.{k + 1}</span>{t(s.name)}</li>
               ))}
             </ul>
             <a class="fm__link" href={`/divisions/${d.slug}/`}>
-              <span class="roll"><span>Explore the division</span><span aria-hidden="true">Explore the division</span></span>
+              <span class="roll"><span>{t('Explore the division')}</span><span aria-hidden="true">{t('Explore the division')}</span></span>
               <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
             </a>
           </div>
         </article>
       ))}
 
-      <nav class="fm__rail" aria-label="Divisions">
+      <nav class="fm__rail" aria-label={t('Divisions')}>
         <ol>
           {stops.map(({ d }, i) => (
             <li><button type="button" data-go={i}>
               <svg class="fm__ic" viewBox="0 0 16 16" aria-hidden="true">{(RAIL_ICON[d.slug] ?? []).map((p, i) => <path class={i === 0 ? 'fm__ic-f' : undefined} d={p} />)}</svg>
-              <span class="mono">{d.index}</span><b>{d.short}</b>
+              <span class="mono">{d.index}</span><b>{t(d.short)}</b>
             </button></li>
           ))}
         </ol>

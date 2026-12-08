@@ -38,6 +38,13 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Noto Kufi Arabic';
+  src: url('/fonts/noto-kufi-arabic-var.woff2') format('woff2');
+  font-weight: 700 800;
+  font-display: swap;
+}
+
 :root {
   /* Grounds */
   --paper: #f3f1ec;
@@ -355,3 +362,72 @@ html.seams-curtain .hero__fade { display: none; }
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
+
+/* =========================================================================
+   ARABIC (/ar/): right-to-left. Text, columns, lists and arrows mirror;
+   artwork (plant frames, drawings, pipes, map, the fuse tracker) does not.
+   Arabic joins letters, so no letter-spacing, no uppercase, no width axis.
+   ========================================================================= */
+html[dir='rtl'] {
+  --f-sans: 'Noto Kufi Arabic', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --f-mono: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+}
+html[dir='rtl'] body { font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; }
+html[dir='rtl'] body,
+html[dir='rtl'] body * { letter-spacing: 0 !important; }
+html[dir='rtl'] .mono,
+html[dir='rtl'] .btn,
+html[dir='rtl'] .skip,
+html[dir='rtl'] .eyebrow,
+html[dir='rtl'] .tr__label,
+html[dir='rtl'] .intro__tag,
+html[dir='rtl'] .intro__reads,
+html[dir='rtl'] .intro__ticker,
+html[dir='rtl'] .intro__skip,
+html[dir='rtl'] .rc__sea, html[dir='rtl'] .rc__city, html[dir='rtl'] .rc__sub,
+html[dir='rtl'] .fm__rail b,
+html[dir='rtl'] .hero__index-l { text-transform: none; }
+html[dir='rtl'] h1, html[dir='rtl'] h2, html[dir='rtl'] h3,
+html[dir='rtl'] .fm__verb, html[dir='rtl'] .bd__h, html[dir='rtl'] .ab__statement {
+  font-family: var(--f-sans); font-weight: 700; font-stretch: normal; font-variation-settings: normal; line-height: 1.25;
+}
+html[dir='rtl'] [data-stretch], html[dir='rtl'] .hero__word { font-stretch: normal; font-variation-settings: normal; }
+html[dir='rtl'] .hero__word { line-height: 1.25; }
+/* The intro and the Latin mono labels in the fuse tracker read left to right. */
+html[dir='rtl'] .intro, html[dir='rtl'] .tr { direction: ltr; }
+html[dir='rtl'] .intro__reads, html[dir='rtl'] .intro__tag, html[dir='rtl'] .tr__label { direction: rtl; unicode-bidi: plaintext; }
+/* ARKAN band and wordmark are Latin artwork: left to right. */
+html[dir='rtl'] .ft__word, html[dir='rtl'] .hd__brand-w { direction: ltr; }
+html[dir='rtl'] .hero__ar { display: none; }
+
+/* Physical positions that must flip with the text. */
+html[dir='rtl'] .hero__frame { margin-left: 0; margin-right: auto; }
+html[dir='rtl'] .hero__index { right: auto; left: var(--gutter); }
+html[dir='rtl'] .hero__index button { justify-content: start; }
+html[dir='rtl'] .hero__index button i { transform-origin: 0 50%; }
+html[dir='rtl'] .hero__beats { left: 40%; right: var(--gutter); }
+html[dir='rtl'] .hero__beat { left: auto; right: 0; }
+html[dir='rtl'] .ck__list li { padding-right: 0; padding-left: 3.75rem; }
+html[dir='rtl'] .ck__ic { right: auto; left: 0; }
+html[dir='rtl'] .ab__art { right: auto; left: 1rem; }
+html[dir='rtl'] .ft__laws { margin-left: 0; margin-right: auto; }
+html[dir='rtl'] .rc__list small { margin-left: 0; margin-right: 0.8rem; }
+html[dir='rtl'] .ck-bar { left: auto; right: max(1rem, env(safe-area-inset-right)); }
+html[dir='rtl'] .wa { right: auto; left: max(1rem, env(safe-area-inset-left)); }
+/* Arrows point the way the text reads. */
+html[dir='rtl'] .btn__arrow:not(.btn__arrow--icon):not(.btn__arrow--down),
+html[dir='rtl'] .fm__link .btn__arrow { transform: scaleX(-1); }
+@media (min-width: 861px) {
+  html[dir='rtl'] .ab__list li:not(:nth-child(3n)) { border-right: 0; border-left: 1px solid var(--rule); }
+}
+html[dir='rtl'] .cl__grid { border-left: 0; border-right: 1px solid var(--rule); }
+html[dir='rtl'] .cl__cell { border-right: 0; border-left: 1px solid var(--rule); }
+/* Arabic headlines are not width-stretched, so they set in a smaller, wrapping size. */
+html[dir='rtl'] .bd__line { font-size: clamp(2.4rem, 8vw, 9.5rem); white-space: normal; line-height: 1.3; }
+html[dir='rtl'] .bd__h { line-height: 1.3; }
+/* Masked line reveals: Arabic marks sit above and below the line box, so the mask is taller and the hidden pose sits lower. */
+html[dir='rtl'] .fm__mask { padding-block: 0.3em; margin-block: -0.3em; }
+html[dir='rtl'] .fm__verb-w, html[dir='rtl'] .fm__name { line-height: 1.3; }
+html[dir='rtl'] .fm__name { font-stretch: normal; }
+html[dir='rtl'].motion-on .fm__verb-w, html[dir='rtl'].motion-on .fm__name { transform: translateY(150%); }
+html[dir='rtl'].motion-on .fm__stop.is-on .fm__verb-w, html[dir='rtl'].motion-on .fm__stop.is-on .fm__name { transform: none; }

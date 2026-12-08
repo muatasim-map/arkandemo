@@ -1,6 +1,9 @@
 ---
 import { checklist } from '../../data/home';
 import { contact } from '../../data/company';
+import { langOf, tr, lh } from '../../i18n';
+const lang = langOf(Astro.url);
+const t = (s: string) => tr(lang, s);
 
 // Scope builder: the visitor can type each of the five things in place; the
 // fuse down the list burns one step per answer, and Send RFQ opens the
@@ -23,20 +26,20 @@ const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for q
 <section class="ck section" id="enquire" data-tone="day" aria-labelledby="ck-h">
   <div class="wrap ck__grid">
     <div class="ck__head">
-      <p class="mono eyebrow" data-rise>Request a quote</p>
-      <h2 class="h2" id="ck-h" data-split>Send us five things. <em>We take it from there.</em></h2>
+      <p class="mono eyebrow" data-rise>{t('Request a quote')}</p>
+      <h2 class="h2" id="ck-h" data-split set:html={t('Send us five things. <em>We take it from there.</em>')} />
       <div class="ck__acts" data-rise>
-        <p class="mono ck__meter" aria-live="polite"><span id="ck-count">0</span> / {checklist.length} READY<i class="ck__bar"><i></i></i></p>
+        <p class="mono ck__meter" aria-live="polite"><span id="ck-count">0</span> / {checklist.length} {t('READY')}<i class="ck__bar"><i></i></i></p>
         <a class="btn" href={rfq} id="ck-send" data-email={contact.email}>
-          <span class="roll"><span>Send RFQ</span><span aria-hidden="true">Send RFQ</span></span>
+          <span class="roll"><span>{t('Send RFQ')}</span><span aria-hidden="true">{t('Send RFQ')}</span></span>
           <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
         </a>
         <a class="btn btn--ghost" href="/company-profile.pdf" download="Arkan-company-profile.pdf" data-cursor="Download">
-          <span class="roll"><span>Download company profile</span><span aria-hidden="true">Download company profile</span></span>
+          <span class="roll"><span>{t('Download company profile')}</span><span aria-hidden="true">{t('Download company profile')}</span></span>
           <svg class="btn__arrow btn__arrow--down" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v10M4 8l4 4 4-4M2 14h12" stroke="currentColor" stroke-width="1.6"/></svg>
         </a>
       </div>
-      <p class="ck__note">Send RFQ opens your own email app with your answers filled in.</p>
+      <p class="ck__note">{t('Send RFQ opens your own email app with your answers filled in.')}</p>
     </div>
     <ol class="ck__list" id="ck-list">
       {checklist.map((c, i) => (
@@ -47,9 +50,9 @@ const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for q
             </svg>
           )}
           <span class="ck__n">{String(i + 1).padStart(2, '0')}</span>
-          <span class="ck__k">{c.k}</span>
-          <span class="ck__v">{c.v}</span>
-          <textarea class="ck__in" rows="1" data-k={c.k} aria-label={c.k} placeholder={`Type your ${c.k.toLowerCase()}…`}></textarea>
+          <span class="ck__k">{t(c.k)}</span>
+          <span class="ck__v">{t(c.v)}</span>
+          <textarea class="ck__in" rows="1" data-k={c.k} aria-label={t(c.k)} placeholder={t(`Type your ${c.k.toLowerCase()}…`)}></textarea>
         </li>
       ))}
     </ol>
