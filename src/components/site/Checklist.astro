@@ -40,7 +40,7 @@ const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for q
     </div>
     <ol class="ck__list" id="ck-list">
       {checklist.map((c, i) => (
-        <li data-rise>
+        <li data-rise style={`--i:${i}`}>
           {ICON[c.k] && (
             <svg class="ck__ic" viewBox="0 0 48 48" aria-hidden="true">
               {ICON[c.k].map((p, k) => <path class={p.c} d={p.d} pathLength="1" style={`--k:${k}`} />)}
@@ -70,6 +70,21 @@ const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for q
     border-top: 1px solid var(--rule);
   }
   .ck__list li:last-child { border-bottom: 1px solid var(--rule); }
+  /* Row entrance: the rule draws across first, then the row slides in behind it. */
+  html.motion-on.js-ready .ck__list li[data-rise] { opacity: 1 !important; transform: none !important; border-top-color: transparent; }
+  html.motion-on.js-ready .ck__list li[data-rise]::before {
+    content: '';
+    position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+    background: var(--rule);
+    transform-origin: 0 50%;
+    scale: 0 1;
+    transition: scale 0.9s var(--ease-out) calc(var(--i) * 70ms);
+  }
+  html.motion-on.js-ready .ck__list li.is-in::before { scale: 1 1; }
+  html.motion-on.js-ready .ck__list li[data-rise] > :not(.ck__ic) {
+    transition: opacity 0.8s var(--ease-out) calc(var(--i) * 70ms + 0.35s), translate 0.9s var(--ease-out) calc(var(--i) * 70ms + 0.35s), border-color 0.2s;
+  }
+  html.motion-on.js-ready .ck__list li[data-rise]:not(.is-in) > :not(.ck__ic) { opacity: 0; translate: -1.5rem 0; }
   /* Item icons, top right of each row; they draw in as the row arrives. */
   .ck__list li { position: relative; padding-right: 3.75rem; }
   .ck__ic {

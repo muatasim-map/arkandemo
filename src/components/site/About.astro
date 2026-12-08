@@ -120,6 +120,8 @@ const ART: Record<string, { parts: Part[]; flow: string }> = {
 
 // Arkan's own Vision 2030 mark, used unaltered. Until the file is supplied a
 // marked placeholder holds its place, so the layout is final either way.
+// The standard's number, read from the company's own wording (no new claim).
+const ISO_STD = quality.iso.match(/ISO\s*([\d:]+)/)?.[1];
 const VISION_LOGO = ['/brand/vision-2030.svg', '/brand/vision-2030.png'].find((f) =>
   existsSync(new URL(`../../../public${f}`, import.meta.url)),
 );
@@ -134,7 +136,7 @@ const hasLogo = !!VISION_LOGO;
       <p class="mono ab__label" data-rise>Sectors we serve</p>
       <ol class="ab__list">
         {sectors.map((s, i) => (
-          <li data-rise>
+          <li data-rise style={`--i:${i % 3}`}>
             {ART[s] && (
               <svg class="ab__art" viewBox="0 0 120 90" aria-hidden="true">
                 {ART[s].parts.map((p, k) => <path class={p.c} d={p.d} pathLength="1" style={`--k:${k}`} />)}
@@ -162,6 +164,7 @@ const hasLogo = !!VISION_LOGO;
       </div>
       <div class="ab__iso">
         <p class="mono ab__cred-k">Quality</p>
+        {ISO_STD && <p class="ab__iso-big" aria-hidden="true"><span class="mono">ISO</span>{ISO_STD}</p>}
         <p class="ab__iso-v">{quality.iso}.</p>
       </div>
     </div>
@@ -238,7 +241,13 @@ const hasLogo = !!VISION_LOGO;
   html.motion-on .ab__art path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    transition: stroke-dashoffset 1.6s var(--ease-out) calc(var(--k) * 70ms), fill-opacity 0.8s var(--ease-out) 1s;
+    transition: stroke-dashoffset 1.6s var(--ease-out) calc(var(--i, 0) * 180ms + var(--k) * 70ms), fill-opacity 0.8s var(--ease-out) calc(var(--i, 0) * 180ms + 1.6s);
+  }
+  /* Blueprint pass: the drawing traces in full-strength cyan, then settles to its quiet resting tone. */
+  html.motion-on .ab__list li.is-in .ab__art { animation: ab-blueprint 3.4s var(--ease-out) calc(var(--i, 0) * 180ms) both; }
+  @keyframes ab-blueprint {
+    0%, 55% { opacity: 1; color: var(--cyan); }
+    100% { opacity: 0.4; color: var(--steel); }
   }
   html.motion-on .ab__art path.bk { stroke-dasharray: 0.02 0.02; stroke-dashoffset: 0; animation: none !important; }
   html.motion-on .ab__list li.is-in .ab__art path { stroke-dashoffset: 0; }
@@ -313,6 +322,34 @@ const hasLogo = !!VISION_LOGO;
   }
   .ab__iso .ab__cred-k { color: var(--cyan-hi); }
   .ab__iso-v { font-size: clamp(1.2rem, 1.7vw, 1.6rem); font-weight: 600; font-stretch: 88%; line-height: 1.2; }
+
+  /* ISO: the standard's number as big type, a cyan rule drawn under it. */
+  .ab__iso { container-type: inline-size; }
+  .ab__iso-big {
+    display: grid;
+    gap: 0.35rem;
+    font-size: clamp(2.6rem, 21cqw, 6.5rem);
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: #fff;
+  }
+  .ab__iso-big .mono { font-size: 0.75rem; font-weight: 400; letter-spacing: 0.14em; color: var(--cyan-hi); line-height: 1; }
+  .ab__iso-big::after,
+  .ab__vision-copy::after {
+    content: '';
+    display: block;
+    height: 2px;
+    width: min(9rem, 45%);
+    margin-top: 0.6rem;
+    transform-origin: 0 50%;
+    transition: scale 1.1s var(--ease-out) 0.9s;
+  }
+  .ab__iso-big::after { background: var(--cyan); box-shadow: 0 0 10px rgb(60 168 224 / 0.6); }
+  .ab__vision-copy::after { background: rgb(214 78 14); box-shadow: 0 0 10px rgb(255 110 40 / 0.45); margin-top: 0.2rem; transition-delay: 1s; }
+  html.motion-on.js-ready .ab__cred:not(.is-in) .ab__iso-big::after,
+  html.motion-on.js-ready .ab__cred:not(.is-in) .ab__vision-copy::after { scale: 0 1; }
 
   /* Entrance: the panel wipes open, the mark settles, the line rises. */
   .ab__cred[data-rise] { transform: none !important; opacity: 1 !important; }
