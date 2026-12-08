@@ -7,9 +7,9 @@ import { clients } from '../../data/company';
       <p class="mono eyebrow" data-rise>Clients</p>
       <h2 class="h2" id="cl-h" data-split>Working with the names <em>behind</em> Saudi industry.</h2>
     </div>
-    <ul class="cl__grid" data-rise>
-      {clients.map((c) => (
-        <li class="cl__cell">
+    <ul class="cl__grid" data-wave>
+      {clients.map((c, i) => (
+        <li class="cl__cell" style={`--i:${i}`}>
           <img src={`/clients/${c.file}`} alt={c.name} loading="lazy" decoding="async" />
         </li>
       ))}
@@ -31,6 +31,7 @@ import { clients } from '../../data/company';
     place-items: center;
     aspect-ratio: 16 / 9;
     padding: clamp(1.25rem, 3vw, 2.75rem);
+    container-type: inline-size;
     background: #fff;
     border-right: 1px solid var(--rule);
     border-bottom: 1px solid var(--rule);
@@ -42,6 +43,29 @@ import { clients } from '../../data/company';
     max-width: min(78%, 13rem);
     max-height: 3.6rem;
     object-fit: contain;
+  }
+  /* Per-logo optical sizes, tuned by eye so every mark carries the same weight.
+     Files and colours are untouched; sizes stay near each file's native pixels. */
+  .cl__cell img[src$='saudi-aramco.png'] { max-width: min(78%, 13rem); max-height: 3.6rem; }
+  .cl__cell img[src$='sar.png'] { max-width: min(70%, 11rem); max-height: 3.4rem; }
+  .cl__cell img[src$='hyundai-ec.png'] { max-width: min(78%, 12.5rem); max-height: 3.4rem; }
+  .cl__cell img[src$='sedres.png'] { max-width: min(66%, 10rem); max-height: 3.4rem; }
+  .cl__cell img[src$='almuzain.png'] { max-width: min(52%, 7rem); max-height: 3rem; }
+  .cl__cell img[src$='sisco.png'] { max-width: min(54%, 7.6rem); max-height: 3.2rem; }
+  .cl__cell img[src$='emkan.png'] { max-width: min(40%, 5rem); max-height: min(5rem, 34cqw); }
+  .cl__cell img[src$='abunayyan.png'] { max-width: min(46%, 6rem); max-height: min(5.4rem, 35cqw); }
+
+  /* Wave entrance: the cells fade in and rise one after another from the top-left. */
+  html.motion-on.js-ready .cl__grid:not(.is-in) .cl__cell { opacity: 0; translate: 0 14px; }
+  .cl__cell { transition: opacity 600ms var(--ease-out) calc(var(--i) * 90ms), translate 600ms var(--ease-out) calc(var(--i) * 90ms), box-shadow 260ms var(--ease-out); }
+
+  /* Hover focus: the logo lifts, its neighbours step back. Opacity and position only. */
+  .cl__cell { position: relative; }
+  .cl__cell img { transition: opacity 260ms var(--ease-out), translate 260ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    html.motion-on .cl__grid:hover .cl__cell:not(:hover) img { opacity: 0.45; }
+    html.motion-on .cl__cell:hover { z-index: 1; box-shadow: 0 10px 28px -14px rgb(5 10 18 / 0.28); }
+    html.motion-on .cl__cell:hover img { translate: 0 -3px; }
   }
   @media (max-width: 760px) {
     .cl__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

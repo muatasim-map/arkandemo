@@ -13,7 +13,7 @@ export function initReveals() {
     }),
     { rootMargin: '0px 0px -12% 0px' },
   );
-  document.querySelectorAll('[data-rise]').forEach((el) => io.observe(el));
+  document.querySelectorAll('[data-rise], [data-wave]').forEach((el) => io.observe(el));
 
   const go = () => {
     gsap.utils.toArray<HTMLElement>('[data-split]').forEach((el) => {
