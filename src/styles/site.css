@@ -309,7 +309,7 @@ html.motion-on.js-ready [data-rise].is-in { opacity: 1; transform: none; }
 }
 
 /* ---- Section seams (seams.ts) ---------------------------------------------- */
-.seam-out { position: relative; will-change: transform; }
+.seam-out { position: relative; } /* no will-change: it would trap the hero's fixed pin */
 .seam-dim { position: absolute; inset: 0; z-index: 20; background: #02050a; opacity: 0; pointer-events: none; }
 .seam-in { position: relative; z-index: 3; }
 .seam-line {

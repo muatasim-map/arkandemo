@@ -45,9 +45,12 @@ function veilWash(sec: HTMLElement, from: string) {
 }
 
 /**
- * The outgoing section is counter-translated so it holds still while the next
- * one rises over it. Styles are written by hand and fully cleared at rest, so a
- * lingering transform never becomes a containing block for the hero's fixed pin.
+ * The outgoing block holds still while the next one rises over it, easing back
+ * to 96% and dimming. `out` is the block that is actually on screen: for the
+ * hero that is its pinned stage. The hold is measured live, so it is zero while
+ * the stage is still pinned and takes over the moment the pin lets go. Only the
+ * individual `translate` / `scale` properties are written, never `transform`,
+ * so GSAP's pin transforms are left alone.
  */
 function curtain(out: HTMLElement, inc: HTMLElement, into: 'day' | 'night') {
   const line = document.createElement('div');
@@ -62,8 +65,16 @@ function curtain(out: HTMLElement, inc: HTMLElement, into: 'day' | 'night') {
   out.append(dim);
   out.classList.add('seam-out');
 
+  const span = () => Math.min(out.offsetHeight, innerHeight);
+  // Where `out` would sit with no hold: pinned at the top, or directly above `inc`.
+  const naturalTop = () => (getComputedStyle(out).position === 'fixed'
+    ? 0
+    : inc.getBoundingClientRect().top - out.offsetHeight);
+  const place = () => Math.max(0, Math.min(span(), -naturalTop()));
+
   const rest = () => {
-    out.style.transform = '';
+    out.style.translate = '';
+    out.style.scale = '';
     out.style.transformOrigin = '';
     dim.style.opacity = '0';
     line.style.opacity = '0';
@@ -71,27 +82,25 @@ function curtain(out: HTMLElement, inc: HTMLElement, into: 'day' | 'night') {
   rest();
 
   const ease = gsap.parseEase('power1.in');
-  // Hold distance: a full screen, or the outgoing section's own height when it
-  // is shorter, so the hold starts once it fills the top of the screen.
-  const span = () => Math.min(out.offsetHeight, innerHeight);
   const st = ScrollTrigger.create({
     trigger: inc,
+    // Starts once `out` fills the top of the screen (a full screen for the hero).
     start: () => `top ${span()}px`,
     end: 'top top',
     onUpdate: (self) => {
       const p = self.progress;
-      if (p <= 0 || p >= 1) {
+      if (p <= 0) { rest(); return; }
+      if (p >= 1) {
+        // Fully covered: keep it parked behind the incoming block.
         rest();
-        // Fully covered: keep it parked behind the incoming section.
-        if (p >= 1) out.style.transform = `translate3d(0, ${span()}px, 0)`;
+        out.style.translate = `0 ${place()}px`;
         return;
       }
       const e = ease(p);
       const h = span();
-      const hold = p * h;
-      const s = 1 - 0.04 * e;
+      out.style.translate = `0 ${place()}px`;
+      out.style.scale = String(1 - 0.04 * e);
       out.style.transformOrigin = `50% ${out.offsetHeight - h / 2}px`;
-      out.style.transform = `translate3d(0, ${hold}px, 0) scale(${s})`;
       dim.style.opacity = String(0.3 * e);
       line.style.opacity = String(p < 0.8 ? 1 : (1 - p) / 0.2);
     },
@@ -112,6 +121,7 @@ export function initSeams() {
   if (document.documentElement.classList.contains('motion-off')) return;
 
   const hero = document.getElementById('top');
+  const stage = document.getElementById('hero-stage');
   const clients = document.getElementById('clients');
   const head = document.querySelector<HTMLElement>('.dv__head');
   const film = document.getElementById('film');
@@ -134,7 +144,7 @@ export function initSeams() {
   mm.add(DESKTOP, () => {
     document.documentElement.classList.add('seams-curtain');
     const undo = [
-      hero && clients ? curtain(hero, clients, 'day') : null,
+      stage && clients ? curtain(stage, clients, 'day') : null,
       head && film ? curtain(head, film, 'night') : null,
     ];
     ScrollTrigger.refresh();

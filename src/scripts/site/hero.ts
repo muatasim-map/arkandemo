@@ -101,15 +101,19 @@ export function initHero() {
   const beatEls = Array.from(document.querySelectorAll<HTMLElement>('.hero__beat'));
   idx[1]?.classList.add('is-fault');
   let active = -1;
+  let shown = -2;
   function ui(i: number) {
     if (frameEl) frameEl.textContent = String(i).padStart(3, '0');
     let b = 0;
     beats.forEach((bt, n) => { if (i >= bt.from) b = n; });
     if (!scrubbing) b = 0;
-    if (b !== active) {
+    // Story captions wait until the headline has left, so the two never overlap.
+    const show = scrubP >= 0.08 ? b : -1;
+    if (b !== active || show !== shown) {
       active = b;
+      shown = show;
       idx.forEach((el, n) => el.classList.toggle('is-on', n === b));
-      beatEls.forEach((el) => el.classList.toggle('is-on', Number(el.dataset.beat) === b));
+      beatEls.forEach((el) => el.classList.toggle('is-on', Number(el.dataset.beat) === show));
     }
   }
 

@@ -186,6 +186,11 @@ export function initFilm() {
   const stops = Array.from(wrap.querySelectorAll<HTMLElement>('.fm__stop'));
   const rail = Array.from(wrap.querySelectorAll<HTMLButtonElement>('.fm__rail button'));
   stops.forEach((el) => el.setAttribute('inert', ''));
+  // Anywhere on the film opens the division on screen (the cursor reads "Explore").
+  stage.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a, button')) return;
+    stops.find((el) => !el.hasAttribute('inert'))?.querySelector<HTMLAnchorElement>('.fm__link')?.click();
+  });
   addEventListener('resize', resize);
   resize();
 

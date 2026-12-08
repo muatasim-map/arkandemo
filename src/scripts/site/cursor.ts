@@ -21,7 +21,8 @@ type Mode = '' | 'disc' | 'label' | 'magnet' | 'explore' | 'soon' | 'scroll' | '
 
 const EXPLORE = '.fm__link, .pn__link, a[href^="/divisions/"]:not(.btn)';
 const SNAP = '.ab__list li';
-const STAGE = '#hero-stage, #fm-stage';
+const STAGE = '#hero-stage';
+const FILM = '#fm-stage';
 const TEXT = 'input, textarea, select, p, h1, h2, h3, li';
 
 function classify(el: Element | null): { mode: Mode; label: string; target: HTMLElement | null } {
@@ -46,6 +47,7 @@ function classify(el: Element | null): { mode: Mode; label: string; target: HTML
   }
   const tile = el.closest<HTMLElement>(SNAP);
   if (tile) return { mode: 'snap', label: '', target: tile };
+  if (el.closest(FILM)) return { mode: 'explore', label: 'Explore', target: null };
   if (el.closest(STAGE)) return { mode: 'scroll', label: 'Scroll', target: null };
   if (el.closest(TEXT)) return { mode: 'text', label: '', target: null };
   return { mode: '', label: '', target: null };
