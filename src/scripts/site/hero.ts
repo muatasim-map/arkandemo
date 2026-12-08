@@ -77,14 +77,55 @@ export function initHero() {
   // Desktop frames bias the plant to the right so the headline has room.
   const focusX = narrow ? 0.5 : 0.62;
   let lastDrawn = -1;
+
+  /* ---- Camera ------------------------------------------------------------
+     Push and breathe: on each story beat the frame pushes in (~1.12x, kept
+     under 1.15x so the 1280x720 frames stay sharp) toward where the action is,
+     eases back toward wide between beats, and pulls fully out for the sectors.
+     Keys: [frame, zoom, focus x, focus y] in image fractions, picked by eye
+     from the frames (separate sets: the phone frames are a different crop). */
+  type Key = [number, number, number, number];
+  const CAM: Key[] = narrow ? [
+    [29, 1, 0.5, 0.5], [36, 1, 0.43, 0.54], [43, 1.12, 0.43, 0.54], [47, 1.05, 0.3, 0.64],
+    [53, 1.12, 0.2, 0.72], [59, 1.05, 0.27, 0.74], [65, 1.12, 0.33, 0.75], [71, 1.05, 0.36, 0.74],
+    [82, 1.13, 0.38, 0.72], [96, 1.1, 0.38, 0.72], [102, 1.04, 0.44, 0.6],
+    [110, 1.1, 0.48, 0.45], [118, 1.06, 0.48, 0.45], [150, 1, 0.5, 0.5],
+  ] : [
+    [29, 1, 0.5, 0.5], [36, 1, 0.57, 0.55], [43, 1.12, 0.57, 0.55], [47, 1.06, 0.48, 0.62],
+    [53, 1.12, 0.39, 0.69], [59, 1.05, 0.46, 0.72], [65, 1.12, 0.53, 0.75], [71, 1.05, 0.54, 0.75],
+    [82, 1.13, 0.55, 0.74], [96, 1.1, 0.55, 0.74], [102, 1.04, 0.58, 0.6],
+    [110, 1.1, 0.61, 0.47], [118, 1.06, 0.61, 0.47], [150, 1, 0.5, 0.5],
+  ];
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  function camera(f: number): [number, number, number] {
+    if (f <= CAM[0][0]) return [CAM[0][1], CAM[0][2], CAM[0][3]];
+    for (let n = 1; n < CAM.length; n++) {
+      const a = CAM[n - 1], b = CAM[n];
+      if (f <= b[0]) {
+        const t = smooth((f - a[0]) / (b[0] - a[0]));
+        return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t];
+      }
+    }
+    const z = CAM[CAM.length - 1];
+    return [z[1], z[2], z[3]];
+  }
   function render() {
     const i = Math.max(0, Math.min(N - 1, Math.round(state.f)));
     const k = nearest(i);
     if (k < 0) return;
     const img = frames[k]!;
     const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-    const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
-    const dx = (w - dw) * focusX, dy = (h - dh) * 0.5;
+    const bw = img.naturalWidth * s, bh = img.naturalHeight * s;
+    const bx = (w - bw) * focusX, by = (h - bh) * 0.5;
+    // Zoom about the focus point, drifting it a little toward the centre as we push in.
+    const [z, fx, fy] = scrubbing ? camera(state.f) : [1, 0.5, 0.5];
+    const dw = bw * z, dh = bh * z;
+    const drift = Math.min(1, (z - 1) / 0.13) * 0.25;
+    const px = bx + fx * bw, py = by + fy * bh;
+    const tx = px + (w / 2 - px) * drift, ty = py + (h / 2 - py) * drift;
+    // Never let the frame's edge come into view.
+    const dx = Math.min(0, Math.max(w - dw, tx - fx * dw));
+    const dy = Math.min(0, Math.max(h - dh, ty - fy * dh));
     ctx.fillStyle = '#050a12';
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, dx, dy, dw, dh);
@@ -108,7 +149,7 @@ export function initHero() {
     beats.forEach((bt, n) => { if (i >= bt.from) b = n; });
     if (!scrubbing) b = 0;
     // Story captions wait until the headline has left, so the two never overlap.
-    const show = scrubP >= 0.08 ? b : -1;
+    const show = scrubP >= 0.035 ? b : -1;
     if (b !== active || show !== shown) {
       active = b;
       shown = show;
@@ -140,7 +181,7 @@ export function initHero() {
     onUpdate: (self) => {
       scrubP = self.progress;
       // The headline leaves as the story begins.
-      const out = Math.min(1, self.progress / 0.07);
+      const out = Math.min(1, self.progress / 0.03);
       setIntro?.({ opacity: 1 - out, y: -60 * out });
       if (intro) intro.style.pointerEvents = out > 0.6 ? 'none' : '';
       if (fade) fade.style.opacity = String(Math.max(0, (self.progress - 0.93) / 0.07));
