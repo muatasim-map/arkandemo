@@ -1,9 +1,16 @@
 ---
 /**
  * The crimson call to action. Its type widens as it scrolls into view. Behind it,
- * a process schematic (pump, valve, pressure gauge, vessel) draws itself and the
- * gauge needle swings into the red: the line is down. Tags are drawing labels only.
+ * a process schematic (pump, valve, pressure gauge, vessel, and the control loop
+ * PI-03 -> PIC-03 -> XV-12) draws itself and the gauge needle swings into the red:
+ * the line is down, the valve shut, flow stopping at it. Hovering a call to action
+ * (or, on touch, a moment later) restarts the line: a signal runs the loop, the
+ * valve opens, the pump spins up, the needle settles and orange flow runs
+ * (band.ts sets .is-run). Tags and line numbers are drawing labels only.
  */
+// Signal line: gauge -> controller bubble -> valve actuator (dashed, ISA style).
+const SIG = 'M362 118H306Q288 118 288 136V160';
+const FLOW = 'M0 300H230V190H560V300';
 const P = [
   'M0 300H80', 'M110 270A30 30 0 1 0 110.01 270Z', 'M140 300H230V190H270',
   'M306 190H560V300H530', 'M420 190V186', 'M440 270H530V350H440Z', 'M485 350V376H0',
@@ -29,7 +36,24 @@ import { WHATSAPP } from '../../data/icons';
     <path class="bd__zone" d="M447.5 90.7A48 48 0 0 1 466.4 117.6" />
     <g class="bd__needle"><path d="M420 130L420 84" /><circle cx="420" cy="130" r="5" /></g>
     <text x="80" y="356">P-101</text><text x="264" y="150">XV-12</text><text x="490" y="78">PI-03</text><text x="448" y="262">V-04</text>
-    <circle class="bd__dot" r="5" />
+    <!-- Control loop -->
+    <path class="bd__sig" d={SIG} />
+    <circle class="bd__bubble" cx="330" cy="118" r="16" />
+    <path class="bd__bubble-l" d="M314 118H346" />
+    <text class="bd__tag-s" x="330" y="113">PIC</text><text class="bd__tag-s" x="330" y="131">03</text>
+    <circle class="bd__sig-dot" r="3.5" style={`offset-path:path('${SIG}')`} />
+    <!-- Pump impeller (spins when running) -->
+    <g class="bd__imp"><path d="M110 282V318M92 300H128M97.3 287.3L122.7 312.7M122.7 287.3L97.3 312.7" /></g>
+    <!-- Flow arrows, line number, status lamp -->
+    <path class="bd__arrow" d="M178 294L186 300L178 306" />
+    <path class="bd__arrow" d="M224 252L230 244L236 252" />
+    <path class="bd__arrow" d="M494 184L502 190L494 196" />
+    <text class="bd__tag-s bd__line-no" x="320" y="206">{'6"-P-1001'}</text>
+    <circle class="bd__lamp" cx="530" cy="140" r="7" />
+    <text class="bd__tag-s" x="530" y="163">XL-01</text>
+    <circle class="bd__dot" r="5" style={`offset-path:path('${FLOW}')`} />
+    <circle class="bd__dot bd__dot--2" r="5" style={`offset-path:path('${FLOW}')`} />
+    <circle class="bd__dot bd__dot--3" r="5" style={`offset-path:path('${FLOW}')`} />
   </svg>
   <div class="wrap bd__in">
     <p class="mono bd__eyebrow">Line down, or a shutdown coming?</p>
@@ -84,8 +108,45 @@ import { WHATSAPP } from '../../data/icons';
   .bd__needle circle { fill: var(--night); stroke: none; }
   html.motion-on .bd__art.is-in .bd__needle { rotate: 62deg; transition: opacity 0.4s ease 1s, rotate 1.6s cubic-bezier(0.3, 1.6, 0.5, 1) 1.4s; animation: bd-tremble 0.18s ease-in-out 3.1s infinite alternate; }
   html.motion-off .bd__needle { rotate: 62deg; }
-  .bd__dot { fill: #fff; stroke: none; offset-path: path('M0 300H230V190H560V300'); opacity: 0; }
-  html.motion-on .bd__art.is-in .bd__dot { opacity: 0.9; animation: bd-flow 5s linear 2s infinite both; }
+  /* Down: one white dot creeps to the shut valve and dies there (about 48% of the line). */
+  .bd__dot { fill: #fff; stroke: none; opacity: 0; }
+  html.motion-on .bd__art.is-in .bd__dot:not(.bd__dot--2, .bd__dot--3) { animation: bd-stall 4s linear 2s infinite both; }
+  @keyframes bd-stall {
+    0% { offset-distance: 0%; opacity: 0; }
+    10% { opacity: 0.9; }
+    78% { offset-distance: 47%; opacity: 0.9; }
+    100% { offset-distance: 47%; opacity: 0; }
+  }
+
+  /* Control loop, arrows, labels, lamp (on the crimson ground, "stopped" reads as night). */
+  .bd__sig { stroke-dasharray: 4 5; stroke-width: var(--svg-ill-2); vector-effect: non-scaling-stroke; }
+  .bd__bubble { fill: var(--crimson); }
+  .bd__bubble-l { stroke-width: var(--svg-ill-2); vector-effect: non-scaling-stroke; }
+  .bd__tag-s { fill: rgb(255 255 255 / 0.75); stroke: none; font: 600 9px var(--f-mono); letter-spacing: 0.1em; text-anchor: middle; }
+  .bd__line-no { text-anchor: start; }
+  .bd__arrow { stroke: rgb(255 255 255 / 0.6); transition: stroke 0.4s ease 1s; }
+  .bd__imp { stroke: rgb(255 255 255 / 0.35); stroke-width: var(--svg-ill-2); transform-box: view-box; transform-origin: 110px 300px; }
+  .bd__imp path { vector-effect: non-scaling-stroke; }
+  .bd__lamp { fill: var(--night); stroke: rgb(255 255 255 / 0.6); transition: fill 0.3s ease 1.2s; }
+  html.motion-on .bd__art.is-in:not(.is-run) .bd__lamp { animation: bd-blink 1s steps(1) 2.5s infinite; }
+  @keyframes bd-blink { 50% { fill: #fff; } }
+  .bd__sig-dot { fill: #fff; stroke: none; opacity: 0; }
+  .bd__acc, .bd__acc-ln { transition: fill 0.4s ease 0.4s, stroke 0.4s ease 0.4s; }
+  .bd__fill .bd__acc { fill: var(--night); }
+
+  /* Running: the loop fires, valve opens, pump spins up, needle settles, orange flow. */
+  html.motion-on .bd__art.is-run .bd__sig-dot { animation: bd-sig 0.6s ease-in both; }
+  @keyframes bd-sig { 0% { offset-distance: 0%; opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+  .bd__art.is-run .bd__fill .bd__acc { fill: var(--lit); }
+  .bd__art.is-run .bd__acc-ln { stroke: #fff; }
+  html.motion-on .bd__art.is-run .bd__imp { animation: bd-spin 0.7s linear 0.6s infinite; }
+  @keyframes bd-spin { to { rotate: 360deg; } }
+  html.motion-on .bd__art.is-in.is-run .bd__needle { rotate: -8deg; animation: none; transition: rotate 1.4s cubic-bezier(0.3, 1.4, 0.5, 1) 0.8s; }
+  .bd__art.is-run .bd__arrow { stroke: var(--lit); }
+  .bd__art.is-run .bd__lamp { fill: var(--lit); }
+  html.motion-on .bd__art.is-run .bd__dot { fill: var(--lit); animation: bd-flow 2.4s linear 1s infinite both; opacity: 1; }
+  html.motion-on .bd__art.is-run .bd__dot--2 { animation-delay: 1.8s; }
+  html.motion-on .bd__art.is-run .bd__dot--3 { animation-delay: 2.6s; }
   @keyframes bd-tremble { from { rotate: 60deg; } to { rotate: 64deg; } }
   @keyframes bd-flow { from { offset-distance: 0%; } to { offset-distance: 100%; } }
   @media (max-width: 860px) { .bd__art { width: 120vw; right: -40%; opacity: 0.6; } }

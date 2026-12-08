@@ -13,7 +13,7 @@ import { initToasts } from './toast';
 import { runIntro } from './intro';
 import { initHero } from './hero';
 import { initFilm } from './film';
-import { initBand } from './band';
+import { initBand, initBandRestart } from './band';
 import { initReveals } from './reveals';
 import { initTrack } from './track';
 import { initDivision } from './division';
@@ -94,6 +94,7 @@ async function boot() {
   initHome();
   initSeams();
   initBand();
+  initBandRestart();
   initReveals();
 
   // Fonts change line metrics; anything measured before they land is stale.

@@ -204,3 +204,34 @@ export function initBand() {
     io.observe(word);
   }
 }
+
+/**
+ * Band schematic restart. Hovering a call to action restarts the line (.is-run);
+ * leaving keeps it running a moment, then it idles back to down. Touch screens
+ * have no hover, so there it restarts once, a moment after the down state settles.
+ */
+export function initBandRestart() {
+  const art = document.querySelector<SVGSVGElement>('.bd__art');
+  const acts = document.querySelector('.bd__acts');
+  if (!art || !acts || document.documentElement.classList.contains('motion-off')) return;
+  let idle = 0;
+  const run = (on: boolean) => {
+    clearTimeout(idle);
+    if (on) art.classList.add('is-run');
+    else idle = window.setTimeout(() => art.classList.remove('is-run'), 2500);
+  };
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    acts.querySelectorAll('a, button').forEach((el) => {
+      el.addEventListener('pointerenter', () => run(true));
+      el.addEventListener('pointerleave', () => run(false));
+      el.addEventListener('focus', () => run(true));
+      el.addEventListener('blur', () => run(false));
+    });
+    return;
+  }
+  const io = new IntersectionObserver((es) => {
+    if (es.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => art.classList.add('is-run'), 4500); }
+  }, { threshold: 0.5 });
+  io.observe(art);
+}
+
