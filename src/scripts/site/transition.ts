@@ -8,6 +8,33 @@ import { gsap } from 'gsap';
  */
 const root = document.documentElement;
 const KEY = 'arkan-pt';
+/** Cross-document view transitions (Chrome/Edge, Safari 18.2+). Elsewhere the panel wipe runs. */
+const NATIVE = 'onpagereveal' in window;
+const MORPH = ['dv-media', 'dv-verb', 'dv-name'];
+
+/** Name the clicked journey's elements so the browser morphs them into the next page's hero. */
+function tagMorph(a: HTMLAnchorElement) {
+  const name = (el: Element | null | undefined, n: string) => { if (el) (el as HTMLElement).style.viewTransitionName = n; };
+  const stop = a.closest('.fm__stop');
+  if (stop) {
+    // The film draws on the shared canvas while motion is on; the still is the fallback.
+    const canvas = document.getElementById('fm-canvas');
+    const media = canvas && canvas.offsetWidth ? canvas : stop.querySelector('.fm__still img');
+    name(media, 'dv-media');
+    name(stop.querySelector('.fm__verb-w'), 'dv-verb');
+    name(stop.querySelector('.fm__name'), 'dv-name');
+    return;
+  }
+  if (a.matches('.dp-end__next')) {
+    // This page's own hero carries the same names: stand it down so each name is unique.
+    document.querySelectorAll('.dp__media, .dp__verb, .dp__name').forEach((el) => name(el, 'none'));
+    name(a, 'dv-media');
+    name(a.querySelector('.dp-end__next-t'), 'dv-name');
+  }
+}
+const untag = () => document.querySelectorAll<HTMLElement>('[style*="view-transition-name"]').forEach((el) => {
+  if (MORPH.includes(el.style.viewTransitionName) || el.style.viewTransitionName === 'none') el.style.viewTransitionName = '';
+});
 
 export function initTransition() {
   const pt = document.getElementById('pt');
@@ -40,6 +67,7 @@ export function initTransition() {
     if (u.origin !== location.origin) return;
     if (u.pathname === location.pathname && u.search === location.search) return; // in-page anchors
     if (/\.(pdf|xml|zip|png|jpe?g|webp|svg)$/i.test(u.pathname)) return;
+    if (NATIVE) { tagMorph(a); return; } // the browser morphs; no panel
     e.preventDefault();
     leaving = true;
     try { sessionStorage.setItem(KEY, '1'); } catch {}
@@ -56,6 +84,7 @@ export function initTransition() {
   addEventListener('pageshow', (e) => {
     if ((e as PageTransitionEvent).persisted) {
       leaving = false;
+      untag();
       root.classList.remove('pt-in');
       gsap.set(pt, { clearProps: 'all' });
     }

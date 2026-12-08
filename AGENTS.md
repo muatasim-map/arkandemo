@@ -49,7 +49,7 @@ Astro docs: https://docs.astro.build (routing, components, styling guides).
 | Homepage: scope builder (Checklist) | Done | mailto only. |
 | Homepage: contact map (Natural Earth) | Done | Regenerate with `tools/map_ksa.py`. |
 | Homepage: section seams, eyebrow scramble, tab title | Done | `seams.ts`: desktop curtains at hero -> clients and intro -> film (orange/cyan line), scroll-scrubbed tone washes elsewhere and on phones. |
-| Site-wide: cursor, page transitions, hover scramble, footer ARKAN ignite | Done | Footer ignite (`band.ts`) was rewritten. Verify it in the browser. |
+| Site-wide: cursor, page transitions, hover scramble, footer ARKAN ignite | Done | Page transitions: native cross-document morphs (film stop / next-division card into the division hero) in Chrome, Edge, Safari 18.2+; the night panel wipe elsewhere (`transition.ts`). Footer ignite (`band.ts`) was rewritten. Verify it in the browser. |
 | Division pages (5) | Partial | Hero film clip and entrance done, placeholder marker removed. Pending: deeper content, real imagery, design pass. |
 | Legal pages | Draft | Templates with a banner. They need legal review. |
 | Sound | Pending | Plan in `docs/todo-sound.md`. Ask the client first. |

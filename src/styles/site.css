@@ -321,3 +321,21 @@ html.motion-on.js-ready [data-rise].is-in { opacity: 1; transform: none; }
 .seam-veil { position: absolute; left: 0; right: 0; top: 0; height: 70vh; z-index: 30; pointer-events: none; }
 /* The curtain replaces the hero's fade to paper on desktop. */
 html.seams-curtain .hero__fade { display: none; }
+
+/* ---- Page morphs (cross-document view transitions; transition.ts names the clicked journey) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.hd { view-transition-name: hd; }
+.dp__media { view-transition-name: dv-media; }
+.dp__verb { view-transition-name: dv-verb; }
+.dp__name { view-transition-name: dv-name; }
+::view-transition-old(root) { animation: 260ms cubic-bezier(0.4, 0, 1, 1) both vt-out; }
+::view-transition-new(root) { animation: 420ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both vt-in; }
+::view-transition-group(dv-media),
+::view-transition-group(dv-verb),
+::view-transition-group(dv-name) { animation-duration: 900ms; animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+::view-transition-old(dv-media), ::view-transition-new(dv-media) { height: 100%; object-fit: cover; }
+::view-transition-group(hd) { animation-duration: 0s; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(1.5rem); } }
