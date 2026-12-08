@@ -109,14 +109,14 @@ const lines = Array.from({ length: 12 }, (_, i) => i);
   .rc__map { margin: 0; display: grid; gap: 0.7rem; }
   .rc__map svg { width: 100%; height: auto; display: block; }
   .rc__map figcaption { color: var(--on-dark-2); font-size: 0.58rem; }
-  .rc__grid-lines path { stroke: rgb(127 208 245 / 0.12); stroke-width: 1; }
-  .rc__land { fill: rgb(60 168 224 / 0.12); stroke: var(--cyan); stroke-width: 1.4; stroke-linejoin: round; }
-  .rc__nb path { fill: rgb(127 208 245 / 0.03); stroke: rgb(127 208 245 / 0.22); stroke-width: 0.8; stroke-linejoin: round; }
+  .rc__grid-lines path { stroke: rgb(127 208 245 / 0.12); stroke-width: var(--svg-ill-2); vector-effect: non-scaling-stroke; }
+  .rc__land { fill: rgb(60 168 224 / 0.12); stroke: var(--cyan); stroke-width: var(--svg-ill); stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .rc__nb path { fill: rgb(127 208 245 / 0.03); stroke: rgb(127 208 245 / 0.22); stroke-width: var(--svg-ill-2); stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .rc__sea { fill: rgb(127 208 245 / 0.35); font: 500 12px var(--f-mono); letter-spacing: 0.3em; }
   .rc__dots circle { fill: var(--cyan-hi); }
-  .rc__pin circle:not(.rc__pulse) { fill: var(--crimson); }
-  .rc__pulse { fill: none; stroke: var(--crimson); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; opacity: 0; }
-  .rc__lead { fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: 1; }
+  .rc__pin circle:not(.rc__pulse) { fill: var(--lit); }
+  .rc__pulse { fill: none; stroke: var(--lit); stroke-width: var(--svg-ill); transform-box: fill-box; transform-origin: center; opacity: 0; }
+  .rc__lead { fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: var(--svg-ill-2); vector-effect: non-scaling-stroke; }
   .rc__city { fill: #fff; font: 700 22px var(--f-sans); letter-spacing: 0.08em; }
   .rc__sub { fill: var(--on-dark-2); font: 500 13px var(--f-mono); letter-spacing: 0.14em; }
   html.motion-on .rc__pulse { animation: rc-pulse 2.6s var(--ease-out) infinite; }

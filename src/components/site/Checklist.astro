@@ -91,7 +91,7 @@ const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for q
     position: absolute; right: 0; top: clamp(1.1rem, 2.2vw, 1.8rem);
     width: 3.5rem; height: auto; overflow: visible;
     color: var(--ink-2); --acc: var(--crimson);
-    fill: none; stroke: currentColor; stroke-width: 1.75;
+    fill: none; stroke: currentColor; stroke-width: var(--svg-ico);
     stroke-linecap: round; stroke-linejoin: round;
   }
   .ck__ic path { vector-effect: non-scaling-stroke; }
@@ -100,12 +100,12 @@ const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for q
   html.motion-on .ck__list li.is-in .ck__ic .ln { stroke-dashoffset: 0; }
   html.motion-on .ck__ic .ac { scale: 0; transform-box: fill-box; transform-origin: center; transition: scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.9s, fill 0.4s ease, stroke 0.4s ease; }
   html.motion-on .ck__list li.is-in .ck__ic .ac { scale: 1; }
-  .ck__list li.is-done .ck__ic { --acc: #e0661f; }
+  .ck__list li.is-done .ck__ic { --acc: var(--lit-ink); }
   /* The fuse: unlit crimson down the list, burnt ember as answers fill in. */
   .ck__list { position: relative; --p: 0; }
   .ck__list::before, .ck__list::after { content: ''; position: absolute; left: -1.25rem; top: 0; width: 2px; }
   .ck__list::before { bottom: 0; background: rgb(206 10 38 / 0.45); }
-  .ck__list::after { height: calc(var(--p) * 100%); background: linear-gradient(to bottom, #3a2a26, #ff7a2a); box-shadow: 0 0 10px rgb(255 122 42 / 0.6); transition: height 0.6s var(--ease-out); }
+  .ck__list::after { height: calc(var(--p) * 100%); background: linear-gradient(to bottom, #3a2a26, var(--lit)); box-shadow: 0 0 10px rgb(255 122 42 / 0.6); transition: height 0.6s var(--ease-out); }
   .ck__in {
     grid-column: 2 / -1;
     width: 100%;
@@ -121,10 +121,10 @@ const rfq = `mailto:${contact.email}?subject=${encodeURIComponent('Request for q
   }
   .ck__in:focus { outline: none; border-bottom: 1px solid var(--steel); }
   .ck__in::placeholder { color: var(--ink-3); }
-  .ck__list li.is-done .ck__n { color: #e0661f; }
+  .ck__list li.is-done .ck__n { color: var(--lit-ink); }
   .ck__meter { display: flex; align-items: center; gap: 0.8rem; color: var(--ink-3); width: 100%; }
   .ck__bar { position: relative; flex: 1; max-width: 10rem; height: 2px; background: rgb(206 10 38 / 0.35); }
-  .ck__bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); background: #ff7a2a; box-shadow: 0 0 8px #ff7a2a; transition: width 0.6s var(--ease-out); }
+  .ck__bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); background: var(--lit); box-shadow: 0 0 8px var(--lit); transition: width 0.6s var(--ease-out); }
   .ck__note { color: var(--ink-3); font-size: var(--t-small); }
   .ck__n { font-size: clamp(2rem, 3.6vw, 3.4rem); font-weight: 300; font-stretch: 125%; color: var(--steel); line-height: 1; letter-spacing: -0.04em; }
   .ck__k { font-size: var(--t-h3); font-weight: 700; font-stretch: 84%; }

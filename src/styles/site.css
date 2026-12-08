@@ -61,6 +61,14 @@
   --cyan-hi: #7fd0f5;
   --crimson: #ce0a26;
   --crimson-deep: #a50820;
+  /* Lit / running / done (the ignition orange). --lit glows on dark, --lit-ink reads on paper. */
+  --lit: #ff6e28;
+  --lit-ink: #d64e0e;
+
+  /* SVG system (docs/svg-system.md). Two tiers, screen-pixel strokes. */
+  --svg-ill: 1.5px;   /* illustrations: primary lines */
+  --svg-ill-2: 1px;   /* illustrations: hidden edges, grids, secondary */
+  --svg-ico: 1.75px;  /* UI icons, 16-56 px */
 
   --rule: rgb(11 15 26 / 0.14);
   --rule-dark: rgb(255 255 255 / 0.14);
@@ -316,7 +324,7 @@ html.motion-on.js-ready [data-rise].is-in { opacity: 1; transform: none; }
   position: absolute; left: 0; right: 0; top: 0; z-index: 30; height: 1px;
   opacity: 0; pointer-events: none;
 }
-.seam-line--day { background: linear-gradient(90deg, transparent, rgb(255 110 40) 18%, rgb(255 150 80) 50%, rgb(255 110 40) 82%, transparent); box-shadow: 0 0 12px 1px rgb(255 110 40 / 0.55); }
+.seam-line--day { background: linear-gradient(90deg, transparent, var(--lit) 18%, rgb(255 150 80) 50%, var(--lit) 82%, transparent); box-shadow: 0 0 12px 1px rgb(255 110 40 / 0.55); }
 .seam-line--night { background: linear-gradient(90deg, transparent, rgb(70 200 255) 18%, rgb(150 230 255) 50%, rgb(70 200 255) 82%, transparent); box-shadow: 0 0 12px 1px rgb(70 200 255 / 0.55); }
 .seam-veil { position: absolute; left: 0; right: 0; top: 0; height: 70vh; z-index: 30; pointer-events: none; }
 /* The curtain replaces the hero's fade to paper on desktop. */
@@ -339,3 +347,11 @@ html.seams-curtain .hero__fade { display: none; }
 ::view-transition-group(hd) { animation-duration: 0s; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(1.5rem); } }
+
+/* ---- SVG system: UI icon tier (docs/svg-system.md) ---------------------- */
+.btn__arrow path, .dp-end__arrow path {
+  stroke-width: var(--svg-ico);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}

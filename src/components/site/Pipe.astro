@@ -3,7 +3,7 @@
  * Pipe-run divider: a bold length of plant pipework straddling the seam between
  * two homepage sections (solid tube, bolted flanges, a crimson valve, a gauge,
  * line tags). Draws on when it scrolls into view (data-rise -> .is-in), fills
- * fade in, then a crimson flow dot runs along it. Decorative only.
+ * fade in, then an orange (running) flow dot runs along it. Decorative only.
  */
 interface Props { tag?: string; flip?: boolean }
 const { tag = 'LINE 01', flip = false } = Astro.props;
@@ -42,7 +42,7 @@ const lines = [
   .pipe svg {
     position: absolute; left: 0; top: 0; width: 100%; height: auto;
     translate: 0 -50%; overflow: visible;
-    fill: none; stroke: currentColor; stroke-width: 2;
+    fill: none; stroke: currentColor; stroke-width: var(--svg-ill);
     stroke-linecap: round; stroke-linejoin: round;
   }
   .pipe--flip svg { scale: -1 1; }
@@ -55,14 +55,14 @@ const lines = [
   .pipe__bolt { fill: #fff; }
   .pipe__needle { stroke: var(--crimson); stroke-width: 2.4; fill: none; }
   .pipe__pin { fill: var(--crimson); }
-  .pipe__hi { stroke: #fff; stroke-opacity: 0.7; stroke-width: 2; }
+  .pipe__hi { stroke: #fff; stroke-opacity: 0.7; stroke-width: var(--svg-ill); }
   .pipe text { fill: currentColor; stroke: none; font: 600 12px var(--f-mono); letter-spacing: 0.16em; }
   html.motion-on.js-ready .pipe svg[data-rise]:not(.is-in) { transform: none; opacity: 1; }
   html.motion-on .pipe path[pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s var(--ease-out) calc(var(--k) * 50ms); }
   html.motion-on .pipe svg.is-in path[pathLength] { stroke-dashoffset: 0; }
   html.motion-on .pipe .pipe__fill, html.motion-on .pipe .pipe__hi { opacity: 0; transition: opacity 0.6s ease 1s; }
   html.motion-on .pipe svg.is-in .pipe__fill, html.motion-on .pipe svg.is-in .pipe__hi { opacity: 1; }
-  .pipe__dot { fill: var(--crimson); stroke: #fff; stroke-width: 1.5; offset-path: path('M0 30H1440'); offset-distance: 0%; opacity: 0; }
+  .pipe__dot { fill: var(--lit); stroke: #fff; stroke-width: 1.5; offset-path: path('M0 30H1440'); offset-distance: 0%; opacity: 0; }
   html.motion-on .pipe svg.is-in .pipe__dot { opacity: 1; animation: pipe-flow 7s linear 1.6s infinite both; }
   @keyframes pipe-flow { from { offset-distance: 0%; } to { offset-distance: 100%; } }
   @media (max-width: 860px) { .pipe text { font-size: 22px; } }
