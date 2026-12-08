@@ -28,6 +28,15 @@ The site's story is a production line going from stopped to running. Accents say
 | Orange | `--lit` (on dark), `--lit-ink` (on paper) | Lit, running, done | Flow dots, answered checklist item, burnt fuse, map pin (Arkan, live), cursor, seam line into day |
 | Cyan | `--cyan`, `--cyan-hi` | Blueprint, drawing, the plant as a plan | Sector hover redraw, film rail active icon, map land, seam line into night |
 
+**On the crimson band** crimson cannot show, so "stopped" is drawn in night navy there (shut valve, dark lamp); running is still orange.
+
+## Living drawings
+
+- **Pipe dividers** open as they scroll past (`living.ts` sets `--o` 0 to 1): the rising-stem valve lifts, the gauge needle climbs, and fully open turns the valve orange and starts the flow. Scrolling back closes them.
+- **Sector drawings** each have one mechanism (`move` in `About.astro`): pumpjack nods, cables sway, the column vents, the crane load travels, the clarifier bridge turns, the tower crane jib swings. Desktop: on hover. Touch: one cycle after the tile draws on.
+- **Band schematic**: down until a call to action is hovered, then the line restarts (`band.ts`).
+- Reduced motion: everything static; pipes shown open and running.
+
 ## Not covered
 
 - The intro's traced logo outline (`src/data/logoTrace.ts`): pending client approval, do not restyle.

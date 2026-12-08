@@ -21,6 +21,7 @@ import { initTransition } from './transition';
 import { initPolish } from './polish';
 import { initHome } from './home';
 import { initSeams } from './seams';
+import { initLiving } from './living';
 
 gsap.registerPlugin(ScrollTrigger, Flip, SplitText, DrawSVGPlugin);
 
@@ -93,6 +94,7 @@ async function boot() {
   initPolish();
   initHome();
   initSeams();
+  initLiving();
   initBand();
   initBandRestart();
   initReveals();

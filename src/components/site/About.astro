@@ -27,21 +27,22 @@ const ln = (...ds: string[]): Part[] => ds.map((d) => ({ c: 'ln' as const, d }))
 const bk = (...ds: string[]): Part[] => ds.map((d) => ({ c: 'bk' as const, d }));
 const ground = ln('M2 84H118');
 
-const ART: Record<string, { parts: Part[]; flow: string }> = {
+// `move`: the one mechanism that comes alive (desktop hover; one cycle on phones):
+// its parts are drawn like the rest but grouped so CSS can move them (`kind`).
+type Move = { kind: 'nod' | 'sway' | 'puff' | 'hoist' | 'turn' | 'swing'; parts: Part[] };
+const ART: Record<string, { parts: Part[]; flow: string; move?: Move }> = {
   'Oil & Gas': { // pumpjack on a skid, wellhead and motor
     parts: [
       ...ground,
       ...box(14, 79, 94, 5, 6),
       { c: 'f1', d: 'M53 79L60 36L67 79Z' }, ...bk('M60 36l6 -3.7L73 75'),
-      ...box(24, 31, 72, 5, 5),
-      { c: 'f2', d: 'M24 31Q14 36 17 50L23 48Q21 40 24 36Z' },
-      ...ln('M20 49V70'),
       ...box(14, 70, 12, 9, 4),
       ...box(78, 62, 14, 17, 6),
       { c: 'f1', d: 'M85 46A9 9 0 1 0 85.01 46Z' }, ...ln('M85 55m-2 0h4', 'M94 36L85 55'),
       ...box(98, 71, 11, 8, 5),
     ],
     flow: 'M26 75H108',
+    move: { kind: 'nod', parts: [...box(24, 31, 72, 5, 5), { c: 'f2', d: 'M24 31Q14 36 17 50L23 48Q21 40 24 36Z' }, ...ln('M20 49V70')] },
   },
   'Power & Utilities': { // lattice pylon with crossarms, insulators and cables
     parts: [
@@ -52,10 +53,10 @@ const ART: Record<string, { parts: Part[]; flow: string }> = {
       ...box(34, 21, 52, 3, 5),
       ...box(39, 37, 42, 3, 5),
       ...ln('M36 24V30', 'M84 24V30', 'M41 40V46', 'M79 40V46'),
-      ...ln('M0 30Q18 37 36 30', 'M84 30Q102 37 120 30', 'M0 46Q20 52 41 46', 'M79 46Q100 52 120 46'),
       ...box(40, 81, 8, 3, 3), ...box(72, 81, 8, 3, 3),
     ],
     flow: 'M0 30Q18 37 36 30L84 30Q102 37 120 30',
+    move: { kind: 'sway', parts: ln('M0 30Q18 37 36 30', 'M84 30Q102 37 120 30', 'M0 46Q20 52 41 46', 'M79 46Q100 52 120 46') },
   },
   'Petrochemicals': { // distillation column, side vessel, storage tank, pipe runs
     parts: [
@@ -69,6 +70,7 @@ const ART: Record<string, { parts: Part[]; flow: string }> = {
       ...bk('M74 22l4 -2.5V30l-4 2'),
     ],
     flow: 'M36 70H49M63 22H74V32H86V40',
+    move: { kind: 'puff', parts: ln('M54 -4A3 3 0 1 0 54.01 -4', 'M59 -10A4 4 0 1 0 59.01 -10', 'M53 -17A5 5 0 1 0 53.01 -17') },
   },
   'Manufacturing & Industrial Plants': { // sawtooth-roof works, chimney, gantry crane with load
     parts: [
@@ -80,11 +82,9 @@ const ART: Record<string, { parts: Part[]; flow: string }> = {
       ...cyl(78, 16, 84, 3),
       ...box(87, 30, 3, 54, 3), ...box(110, 30, 3, 54, 3),
       ...box(84, 26, 31, 4, 4),
-      ...box(96, 30, 7, 4, 3),
-      ...ln('M99.5 34V50'),
-      ...box(93, 50, 13, 9, 5),
     ],
     flow: 'M86 27.5H114',
+    move: { kind: 'hoist', parts: [...box(96, 30, 7, 4, 3), ...ln('M99.5 34V50'), ...box(93, 50, 13, 9, 5)] },
   },
   'Water & Wastewater': { // clarifier with bridge and centre well, pump and pipework
     parts: [
@@ -93,12 +93,12 @@ const ART: Record<string, { parts: Part[]; flow: string }> = {
       { c: 'f3', d: 'M14 58A32 10 0 1 0 78 58A32 10 0 1 0 14 58Z' },
       ...bk('M20 58A26 8 0 1 0 72 58A26 8 0 1 0 20 58'),
       ...cyl(46, 50, 60, 3),
-      ...box(14, 52, 64, 3, 4),
       ...ln('M78 68H98V50H116', 'M0 70H14'),
       ...cyl(100, 74, 84, 5),
       ...bk('M98 50l3 -2H116'),
     ],
     flow: 'M0 70H14M78 68H98V50H116',
+    move: { kind: 'turn', parts: box(14, 52, 64, 3, 4) },
   },
   'Infrastructure & Construction': { // tower crane over a rising building frame
     parts: [
@@ -107,14 +107,11 @@ const ART: Record<string, { parts: Part[]; flow: string }> = {
       ...ln('M4 71h28l8 -5', 'M18 58V84', 'M4 58l8 -5'),
       ...box(70, 16, 8, 68, 5),
       ...ln('M70 76L78 68L70 60L78 52L70 44L78 36L70 28L78 20'),
-      ...box(18, 11, 94, 4, 5),
-      ...ln('M74 11V2', 'M74 2L28 11', 'M74 2L106 11', 'M36 15V44'),
-      ...box(96, 15, 12, 7, 4),
       ...box(78, 17, 9, 7, 4),
-      ...box(30, 44, 12, 8, 4),
       ...box(60, 80, 28, 4, 5),
     ],
     flow: 'M22 13H70',
+    move: { kind: 'swing', parts: [...box(18, 11, 94, 4, 5), ...ln('M74 11V2', 'M74 2L28 11', 'M74 2L106 11', 'M36 15V44'), ...box(96, 15, 12, 7, 4), ...box(30, 44, 12, 8, 4)] },
   },
 };
 
@@ -140,6 +137,11 @@ const hasLogo = !!VISION_LOGO;
             {ART[s] && (
               <svg class="ab__art" viewBox="0 0 120 90" aria-hidden="true">
                 {ART[s].parts.map((p, k) => <path class={p.c} d={p.d} pathLength="1" style={`--k:${k}`} />)}
+                {ART[s].move && (
+                  <g class={`ab__mv ab__mv--${ART[s].move!.kind}`}>
+                    {ART[s].move!.parts.map((p, k) => <path class={p.c} d={p.d} pathLength="1" style={`--k:${ART[s].parts.length + k}`} />)}
+                  </g>
+                )}
                 <circle class="ab__flow" r="2.4" style={`offset-path:path('${ART[s].flow}')`} />
               </svg>
             )}
@@ -244,7 +246,7 @@ const hasLogo = !!VISION_LOGO;
     transition: stroke-dashoffset 1.6s var(--ease-out) calc(var(--i, 0) * 180ms + var(--k) * 70ms), fill-opacity 0.8s var(--ease-out) calc(var(--i, 0) * 180ms + 1.6s);
   }
   /* Blueprint pass: the drawing traces in full-strength cyan, then settles to its quiet resting tone. */
-  html.motion-on .ab__list li.is-in .ab__art { animation: ab-blueprint 3.4s var(--ease-out) calc(var(--i, 0) * 180ms) both; }
+  html.motion-on .ab__list li.is-in .ab__art { animation: ab-blueprint 3.4s var(--ease-out) calc(var(--i, 0) * 180ms) backwards; /* no forwards fill: it would override the hover redraw */ }
   @keyframes ab-blueprint {
     0%, 55% { opacity: 1; color: var(--cyan); }
     100% { opacity: 0.4; color: var(--steel); }
@@ -256,6 +258,36 @@ const hasLogo = !!VISION_LOGO;
     .ab__list li:hover .ab__art { opacity: 1; color: var(--cyan); }
     html.motion-on .ab__list li:hover .ab__art path { animation: ab-draw 1.1s var(--ease-out) calc(var(--k) * 45ms) both; }
     html.motion-on .ab__list li:hover .ab__flow { opacity: 1; animation: ab-flow 1.8s linear 0.4s infinite both; box-shadow: none; }
+  }
+  /* Living mechanisms (docs/svg-system.md): one per sector. Hover on desktop,
+     one cycle on touch after the tile's draw-on. Each keyframe set rests at 0/100%. */
+  .ab__mv { transform-box: view-box; }
+  .ab__mv--nod { transform-origin: 60px 34px; }
+  .ab__mv--turn { transform-origin: 46px 53px; }
+  .ab__mv--swing { transform-origin: 74px 10px; }
+  .ab__mv--puff { opacity: 0; }
+  @keyframes ab-nod { 0%, 100% { rotate: 0deg; } 25% { rotate: -7deg; } 75% { rotate: 6deg; } }
+  @keyframes ab-sway { 0%, 100% { translate: 0 0; } 30% { translate: 0 1.6px; } 70% { translate: 0 -1px; } }
+  @keyframes ab-puff { 0% { opacity: 0; translate: 0 6px; } 30% { opacity: 1; } 100% { opacity: 0; translate: 2px -8px; } }
+  @keyframes ab-hoist { 0%, 100% { translate: 0 0; } 45%, 55% { translate: -7px 0; } }
+  @keyframes ab-turn { 0%, 100% { scale: 1 1; } 50% { scale: -1 1; } }
+  @keyframes ab-swing { 0%, 100% { scale: 1 1; } 50% { scale: 0.72 1; } }
+  @media (hover: hover) and (pointer: fine) {
+    html.motion-on .ab__list li:hover .ab__mv--nod { animation: ab-nod 2.2s ease-in-out infinite; }
+    html.motion-on .ab__list li:hover .ab__mv--sway { animation: ab-sway 2.6s ease-in-out infinite; }
+    html.motion-on .ab__list li:hover .ab__mv--puff { animation: ab-puff 2s ease-out infinite; }
+    html.motion-on .ab__list li:hover .ab__mv--hoist { animation: ab-hoist 3s ease-in-out infinite; }
+    html.motion-on .ab__list li:hover .ab__mv--turn { animation: ab-turn 3.2s ease-in-out infinite; }
+    html.motion-on .ab__list li:hover .ab__mv--swing { animation: ab-swing 3.2s ease-in-out infinite; }
+  }
+  @media (hover: none), (pointer: coarse) {
+    html.motion-on .ab__list li.is-in .ab__mv { animation-duration: 2.6s; animation-timing-function: ease-in-out; animation-iteration-count: 1; animation-delay: calc(2.2s + var(--i, 0) * 180ms); }
+    html.motion-on .ab__list li.is-in .ab__mv--nod { animation-name: ab-nod; }
+    html.motion-on .ab__list li.is-in .ab__mv--sway { animation-name: ab-sway; }
+    html.motion-on .ab__list li.is-in .ab__mv--puff { animation-name: ab-puff; }
+    html.motion-on .ab__list li.is-in .ab__mv--hoist { animation-name: ab-hoist; }
+    html.motion-on .ab__list li.is-in .ab__mv--turn { animation-name: ab-turn; }
+    html.motion-on .ab__list li.is-in .ab__mv--swing { animation-name: ab-swing; }
   }
   @keyframes ab-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes ab-flow { from { offset-distance: 0%; } to { offset-distance: 100%; } }

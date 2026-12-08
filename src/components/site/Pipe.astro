@@ -3,7 +3,9 @@
  * Pipe-run divider: a bold length of plant pipework straddling the seam between
  * two homepage sections (solid tube, bolted flanges, a crimson valve, a gauge,
  * line tags). Draws on when it scrolls into view (data-rise -> .is-in), fills
- * fade in, then an orange (running) flow dot runs along it. Decorative only.
+ * fade in. Scrolling past opens it (living.ts sets --o 0..1): the rising-stem valve
+ * lifts, the gauge needle climbs, and once fully open (.is-open) the valve turns
+ * orange and the orange flow dot runs. Scrolling back closes it. Decorative only.
  */
 interface Props { tag?: string; flip?: boolean }
 const { tag = 'LINE 01', flip = false } = Astro.props;
@@ -11,7 +13,7 @@ const FL = [240, 720, 1200];
 const lines = [
   'M0 22H1440', 'M0 38H1440',
   ...FL.map((x) => `M${x - 7} 12H${x + 7}V48H${x - 7}Z`),
-  'M462 16L498 44V16L462 44Z', 'M480 30V2', 'M464 2H496',
+  'M462 16L498 44V16L462 44Z',
   'M960 22V6', 'M960 -26A16 16 0 1 0 960.01 -26Z',
   'M1320 38V56', 'M1310 56H1330',
 ];
@@ -26,6 +28,7 @@ const lines = [
     </g>
     <path class="pipe__hi" d="M0 26.5H1440" />
     {lines.map((d, k) => <path d={d} pathLength="1" style={`--k:${k}`} />)}
+    <g class="pipe__wheel"><path d="M480 30V2" pathLength="1" style="--k:6" /><path d="M464 2H496" pathLength="1" style="--k:7" /></g>
     <g class="pipe__fill">
       {FL.map((x) => [16, 44].map((y) => <circle cx={x} cy={y} r="1.6" class="pipe__bolt" />))}
       <path class="pipe__needle" d="M960 -10L969 -19" />
@@ -50,7 +53,11 @@ const lines = [
   .pipe path, .pipe rect, .pipe circle { vector-effect: non-scaling-stroke; }
   .pipe__fill { stroke: none; fill: currentColor; }
   .pipe__tube { fill-opacity: 0.08; }
-  .pipe__acc { fill: var(--crimson); }
+  .pipe { --o: 1; }
+  .pipe__acc { fill: var(--crimson); transition: fill 0.4s ease; }
+  .pipe.is-open .pipe__acc, html.motion-off .pipe__acc { fill: var(--lit); }
+  .pipe__wheel { translate: 0 calc((1 - var(--o)) * 10px); }
+  .pipe__needle { transform-box: view-box; transform-origin: 960px -10px; rotate: calc((var(--o) - 1) * 110deg); }
   .pipe__face { fill: #fff; }
   .pipe__bolt { fill: #fff; }
   .pipe__needle { stroke: var(--crimson); stroke-width: 2.4; fill: none; }
@@ -63,7 +70,7 @@ const lines = [
   html.motion-on .pipe .pipe__fill, html.motion-on .pipe .pipe__hi { opacity: 0; transition: opacity 0.6s ease 1s; }
   html.motion-on .pipe svg.is-in .pipe__fill, html.motion-on .pipe svg.is-in .pipe__hi { opacity: 1; }
   .pipe__dot { fill: var(--lit); stroke: #fff; stroke-width: 1.5; offset-path: path('M0 30H1440'); offset-distance: 0%; opacity: 0; }
-  html.motion-on .pipe svg.is-in .pipe__dot { opacity: 1; animation: pipe-flow 7s linear 1.6s infinite both; }
+  html.motion-on .pipe.is-open svg.is-in .pipe__dot { opacity: 1; animation: pipe-flow 7s linear infinite both; }
   @keyframes pipe-flow { from { offset-distance: 0%; } to { offset-distance: 100%; } }
   @media (max-width: 860px) { .pipe text { font-size: 22px; } }
 </style>
