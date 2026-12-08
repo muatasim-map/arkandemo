@@ -307,3 +307,17 @@ html.motion-on.js-ready [data-rise].is-in { opacity: 1; transform: none; }
     scroll-behavior: auto !important;
   }
 }
+
+/* ---- Section seams (seams.ts) ---------------------------------------------- */
+.seam-out { position: relative; will-change: transform; }
+.seam-dim { position: absolute; inset: 0; z-index: 20; background: #02050a; opacity: 0; pointer-events: none; }
+.seam-in { position: relative; z-index: 3; }
+.seam-line {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 30; height: 1px;
+  opacity: 0; pointer-events: none;
+}
+.seam-line--day { background: linear-gradient(90deg, transparent, rgb(255 110 40) 18%, rgb(255 150 80) 50%, rgb(255 110 40) 82%, transparent); box-shadow: 0 0 12px 1px rgb(255 110 40 / 0.55); }
+.seam-line--night { background: linear-gradient(90deg, transparent, rgb(70 200 255) 18%, rgb(150 230 255) 50%, rgb(70 200 255) 82%, transparent); box-shadow: 0 0 12px 1px rgb(70 200 255 / 0.55); }
+.seam-veil { position: absolute; left: 0; right: 0; top: 0; height: 70vh; z-index: 30; pointer-events: none; }
+/* The curtain replaces the hero's fade to paper on desktop. */
+html.seams-curtain .hero__fade { display: none; }

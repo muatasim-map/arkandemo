@@ -20,6 +20,7 @@ import { initDivision } from './division';
 import { initTransition } from './transition';
 import { initPolish } from './polish';
 import { initHome } from './home';
+import { initSeams } from './seams';
 
 gsap.registerPlugin(ScrollTrigger, Flip, SplitText, DrawSVGPlugin);
 
@@ -91,6 +92,7 @@ async function boot() {
   initDivision();
   initPolish();
   initHome();
+  initSeams();
   initBand();
   initReveals();
 

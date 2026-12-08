@@ -17,6 +17,7 @@ Where things live. Read [AGENTS.md](AGENTS.md) first for the rules and status. A
 | Division page layout or hero clip | `src/pages/divisions/[slug].astro`, `src/scripts/site/division.ts` |
 | Fuse scroll tracker | `src/components/site/Track.astro` (`STOPS`), `src/scripts/site/track.ts` |
 | Page transition overlay | `src/components/site/Transition.astro`, `src/scripts/site/transition.ts` |
+| Section seams (curtains, tone washes) | `src/scripts/site/seams.ts`, `.seam-*` in `src/styles/site.css` |
 | Scope builder (Request a quote) | `src/components/site/Checklist.astro`, `src/scripts/site/home.ts` (`scopeBuilder`), `src/data/home.ts` (`checklist`) |
 | Tone shifts, tab title, map draw, eyebrow scramble | `src/scripts/site/home.ts` |
 | Contact map outline, neighbours, Jubail dots | `tools/map_ksa.py` → `src/data/ksaMap.ts`, `src/components/site/Contact.astro` |

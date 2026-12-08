@@ -48,7 +48,7 @@ Astro docs: https://docs.astro.build (routing, components, styling guides).
 | Homepage: fuse scroll tracker (desktop) | Done | Hidden at 860 px and below, by the user's decision. |
 | Homepage: scope builder (Checklist) | Done | mailto only. |
 | Homepage: contact map (Natural Earth) | Done | Regenerate with `tools/map_ksa.py`. |
-| Homepage: tone shifts, eyebrow scramble, tab title | Done | |
+| Homepage: section seams, eyebrow scramble, tab title | Done | `seams.ts`: desktop curtains at hero -> clients and intro -> film (orange/cyan line), scroll-scrubbed tone washes elsewhere and on phones. |
 | Site-wide: cursor, page transitions, hover scramble, footer ARKAN ignite | Done | Footer ignite (`band.ts`) was rewritten. Verify it in the browser. |
 | Division pages (5) | Partial | Hero film clip and entrance done, placeholder marker removed. Pending: deeper content, real imagery, design pass. |
 | Legal pages | Draft | Templates with a banner. They need legal review. |

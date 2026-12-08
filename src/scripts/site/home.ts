@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 /**
  * Homepage touches:
  *  - scope builder: the Checklist's five answers fill a live RFQ email; a fuse burns per answer
- *  - tone shifts: a section's background eases in from the previous section's tone
  *  - tab title: "LINE 01 — STOPPED" while the tab is hidden, "RUNNING" on return
  *  - map: the KSA outline draws itself, the pin drops, coordinates type in
  *  - eyebrows: section labels scramble in once as they arrive
@@ -78,22 +77,6 @@ function tabTitle() {
   });
 }
 
-function toneShifts() {
-  const secs = Array.from(document.querySelectorAll<HTMLElement>('main > section[data-tone], main > * > section[data-tone]'));
-  secs.forEach((sec, i) => {
-    const prev = secs[i - 1];
-    if (!prev || prev.dataset.tone === sec.dataset.tone || sec.id === 'top') return;
-    const from = getComputedStyle(prev).backgroundColor;
-    const to = getComputedStyle(sec).backgroundColor;
-    if (!to || to === 'rgba(0, 0, 0, 0)' || from === to) return;
-    gsap.fromTo(sec, { backgroundColor: from }, {
-      backgroundColor: to,
-      ease: 'none',
-      scrollTrigger: { trigger: sec, start: 'top 85%', end: 'top 35%', scrub: 0.4 },
-    });
-  });
-}
-
 function mapDraw() {
   const map = document.querySelector<SVGSVGElement>('.rc__map svg');
   const land = map?.querySelector<SVGPathElement>('.rc__land');
@@ -127,7 +110,6 @@ export function initHome() {
   scopeBuilder();
   tabTitle();
   if (document.documentElement.classList.contains('motion-off')) return;
-  toneShifts();
   mapDraw();
   eyebrows();
   ScrollTrigger.refresh();
