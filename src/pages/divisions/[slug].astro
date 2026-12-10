@@ -25,6 +25,12 @@ const dark = p.ground === 'navy' || p.ground === 'steel' || p.ground === 'ink';
 // Each verb's width in ems at wdth 125 / weight 800, so it can fill its column.
 const ratio: Record<string, number> = { Maintain: 6.09, Fabricate: 6.91, Supply: 4.77, Staff: 3.88, Move: 3.71 };
 
+// Share card (tools/og.mjs): this division's own still, verb, name and services.
+const share = {
+  image: `/og/${d.slug}.jpg`,
+  alt: `Arkan Saudi, ${d.name}: ${p.verb}. ${d.services.map((s) => s.name).join(', ')}.`,
+};
+
 const schema = {
   '@type': 'Service',
   '@id': `${siteUrl}/divisions/${d.slug}/#service`,
@@ -43,7 +49,7 @@ const schema = {
   },
 };
 ---
-<Site title={d.name} description={`${d.lede} ${d.services.map((s) => s.name).join(', ')}.`} schema={schema} intro={false}>
+<Site share={share} title={d.name} description={`${d.lede} ${d.services.map((s) => s.name).join(', ')}.`} schema={schema} intro={false}>
   <section class={`dp dp--${p.ground}`} data-tone={dark ? 'night' : 'day'} aria-labelledby="dp-h">
     <div class="wrap dp__grid">
       <div class="dp__text">

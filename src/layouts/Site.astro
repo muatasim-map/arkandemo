@@ -22,9 +22,11 @@ interface Props {
   intro?: boolean;
   /** Paths of the English and Arabic versions of this page, when both exist (hreflang). */
   alt?: { en: string; ar: string };
+  /** A page's own share card: a path under /public (1200x630 JPEG) and its alt text. */
+  share?: { image: string; alt: string };
 }
 
-const { title, description, path, schema, intro = true, alt } = Astro.props;
+const { title, description, path, schema, intro = true, alt, share } = Astro.props;
 const lang = langOf(Astro.url);
 const ar = lang === 'ar';
 const here = path ?? Astro.url.pathname;
@@ -32,10 +34,10 @@ const canonical = new URL(here, siteUrl).toString();
 const isHome = here === '/' || here === '/ar/';
 const brand = ar ? company.nameAr : company.name;
 const fullTitle = isHome ? `${brand} | ${title}` : `${title} | ${brand}`;
-const ogImage = new URL(ar ? '/og-ar.jpg' : '/og.jpg', siteUrl).toString();
-const ogAlt = ar
+const ogImage = new URL(share?.image ?? (ar ? '/og-ar.jpg' : '/og.jpg'), siteUrl).toString();
+const ogAlt = share?.alt ?? (ar
   ? 'أركان: نُبقي الصناعة السعودية عاملة. التشغيل والصيانة والتصنيع والتوريد والقوى العاملة واللوجستيات.'
-  : 'Arkan: we keep Saudi industry running. Operation, maintenance, fabrication, supply, manpower and logistics.';
+  : 'Arkan: we keep Saudi industry running. Operation, maintenance, fabrication, supply, manpower and logistics.');
 
 const org: Record<string, unknown> = {
   '@type': 'Organization',

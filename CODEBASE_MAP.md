@@ -139,7 +139,7 @@ Then `main.ts` `boot()`:
 | `map_ksa.py` | Natural Earth to `ksaMap.ts` (needs `_source/naturalearth/*.zip`) |
 | `logo_assets.py`, `logo_masks.py` | Raster logo assets and masks |
 | `client_logos.py` | Trim client logos |
-| `og.mjs` | Build the share cards `public/og.jpg`, `public/og-ar.jpg` |
+| `og.mjs` | Build the share cards `public/og.jpg`, `public/og-ar.jpg` and `public/og/<slug>.jpg` (one per division; reads `src/data`). Node 22.18+ |
 | `shoot.mjs` | Playwright screenshots (`tools/shots/`, git-ignored) |
 | `a11y.mjs` | axe-core accessibility check |
 
