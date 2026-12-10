@@ -95,7 +95,7 @@ The test tools need Playwright (`npx playwright install chromium`). They run aga
 
 - `node tools/a11y.mjs`: axe-core audit at 1440 and 390 with reduced motion.
 - `node tools/shoot.mjs [1440 390 …]`: breakpoint screenshots into `tools/shots/`.
-- `node tools/og.mjs`: rebuilds `public/og.png` from the site's own fonts.
+- `node tools/og.mjs`: rebuilds `public/og.jpg and public/og-ar.jpg` from the site's own fonts.
 - `python tools/client_logos.py`: trims client logos from `assets-src/client-logos/` without changing their colours.
 - `python tools/logo_assets.py`: logo, mark and favicon rasters from `raw-logo/`.
 

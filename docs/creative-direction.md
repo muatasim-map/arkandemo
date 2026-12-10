@@ -56,7 +56,7 @@ Only `prefers-reduced-motion` turns motion off. Low-core devices are not downgra
 - The hero is an AI-generated wireframe plant (Gemini). It is captioned on every page where it appears, mobile included: "AI-generated illustration · not an Arkan facility".
 - Photographs stay in natural full colour. There is no duotone, colour wash, blend-mode overlay or CSS filter grading on photos. The brand palette applies only to type, UI, linework and generated graphics.
 - Only the hero gets the pinned, fullscreen treatment. No second photo section repeats it.
-- The share card (`public/og.png`) uses type and the logo only, because it cannot carry a caption.
+- The share cards (`public/og.jpg`, `public/og-ar.jpg`) pair the brand panel with one untouched still from the generated container clip. The still is generated imagery, not an Arkan facility; it falls under the pending client approval for generated film imagery. Source frame: `tools/og-src/container.jpg`.
 
 ## Decisions and limitations
 

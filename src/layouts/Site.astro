@@ -32,7 +32,10 @@ const canonical = new URL(here, siteUrl).toString();
 const isHome = here === '/' || here === '/ar/';
 const brand = ar ? company.nameAr : company.name;
 const fullTitle = isHome ? `${brand} | ${title}` : `${title} | ${brand}`;
-const ogImage = new URL('/og.png', siteUrl).toString();
+const ogImage = new URL(ar ? '/og-ar.jpg' : '/og.jpg', siteUrl).toString();
+const ogAlt = ar
+  ? 'أركان: نُبقي الصناعة السعودية عاملة. التشغيل والصيانة والتصنيع والتوريد والقوى العاملة واللوجستيات.'
+  : 'Arkan: we keep Saudi industry running. Operation, maintenance, fabrication, supply, manpower and logistics.';
 
 const org: Record<string, unknown> = {
   '@type': 'Organization',
@@ -96,7 +99,11 @@ const graph = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <meta name="format-detection" content="telephone=no" />
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />

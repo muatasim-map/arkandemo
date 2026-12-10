@@ -37,7 +37,7 @@ Where things live. Read [AGENTS.md](AGENTS.md) first for the rules and status. A
 | WhatsApp float | `src/components/site/Float.astro` |
 | Design tokens, colours, type, buttons | `src/styles/site.css` |
 | Legal pages | `src/components/site/Legal.astro`, `src/pages/{privacy,terms,cookies}.astro` |
-| SEO, sitemap, share image | `src/layouts/Site.astro` (meta, JSON-LD), `src/pages/sitemap.xml.ts`, `tools/og.mjs` → `public/og.png` |
+| SEO, sitemap, share image | `src/layouts/Site.astro` (meta, JSON-LD), `src/pages/sitemap.xml.ts`, `tools/og.mjs` → `public/og.jpg and public/og-ar.jpg` |
 | Old v1 URLs | `src/pages/{company,enquire}.astro`, `src/pages/divisions/index.astro` (via `Redirect.astro`) |
 
 ## 2. Boot order (`src/scripts/site/main.ts`)
@@ -139,7 +139,7 @@ Then `main.ts` `boot()`:
 | `map_ksa.py` | Natural Earth to `ksaMap.ts` (needs `_source/naturalearth/*.zip`) |
 | `logo_assets.py`, `logo_masks.py` | Raster logo assets and masks |
 | `client_logos.py` | Trim client logos |
-| `og.mjs` | Build `public/og.png` |
+| `og.mjs` | Build the share cards `public/og.jpg`, `public/og-ar.jpg` |
 | `shoot.mjs` | Playwright screenshots (`tools/shots/`, git-ignored) |
 | `a11y.mjs` | axe-core accessibility check |
 
@@ -153,7 +153,7 @@ Then `main.ts` `boot()`:
 | `clients/` | Client logos (permission pending) |
 | `fonts/` | Self-hosted fonts |
 | `company-profile.pdf` | Blank placeholder; the real PDF is pending |
-| `og.png`, icons, `site.webmanifest`, `robots.txt` | Meta assets |
+| `og.jpg`, `og-ar.jpg`, icons, `site.webmanifest`, `robots.txt` | Meta assets |
 
 ## 5. Docs
 
