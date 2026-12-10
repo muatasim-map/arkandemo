@@ -34,7 +34,12 @@ const canonical = new URL(here, siteUrl).toString();
 const isHome = here === '/' || here === '/ar/';
 const brand = ar ? company.nameAr : company.name;
 const fullTitle = isHome ? `${brand} | ${title}` : `${title} | ${brand}`;
-const ogImage = new URL(share?.image ?? (ar ? '/og-ar.jpg' : '/og.jpg'), siteUrl).toString();
+// Share images must be fetchable from wherever the site is deployed. Until the real domain
+// serves the site, siteUrl returns 404 and WhatsApp shows text only. On Vercel, build the image
+// URL from the deployment host; canonical, hreflang and JSON-LD keep the real domain.
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+const imageOrigin = host ? `https://${host}` : siteUrl;
+const ogImage = new URL(share?.image ?? (ar ? '/og-ar.jpg' : '/og.jpg'), imageOrigin).toString();
 const ogAlt = share?.alt ?? (ar
   ? 'أركان: نُبقي الصناعة السعودية عاملة. التشغيل والصيانة والتصنيع والتوريد والقوى العاملة واللوجستيات.'
   : 'Arkan: we keep Saudi industry running. Operation, maintenance, fabrication, supply, manpower and logistics.');
