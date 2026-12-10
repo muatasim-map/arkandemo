@@ -1,8 +1,8 @@
 // Builds the WhatsApp / social share cards from HTML so they use the site's own
 // fonts and tokens: public/og.jpg (English) and public/og-ar.jpg (Arabic, mirrored).
 // Split layout: the left (Arabic: right) half is the dark brand panel, the other half is
-// one untouched frame (tools/og-src/container.jpg, a still from the generated container
-// clip). No overlay, filter or blend on the frame. Generated imagery, not an Arkan site.
+// one untouched frame (tools/og-src/plant.jpg, the hero plant frame, public/hero/running.webp).
+// No overlay, filter or blend on the frame. It is the generated cyan blueprint render from the site hero.
 // Run: node tools/og.mjs
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
@@ -50,7 +50,7 @@ h1 em { display: block; font-style: normal; font-weight: 300; font-stretch: 125%
 [dir=rtl] .svc { font-family: Plex Arabic; font-size: 20px; letter-spacing: 0; text-transform: none; line-height: 1.6; }
 .foot { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / .16); font-family: Plex Mono; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: #f1f3f7; }
 [dir=rtl] .foot { font-family: Plex Arabic; letter-spacing: 0; text-transform: none; font-size: 19px; }
-.pic { width: 600px; height: 630px; flex: none; background: url('${asset('tools/og-src/container.jpg')}') 46% 50% / cover no-repeat; }
+.pic { width: 600px; height: 630px; flex: none; background: url('${asset('tools/og-src/plant.jpg')}') 78% 50% / cover no-repeat; }
 </style></head><body>
 <div class="panel"><div class="grid"></div><div class="glow"></div>
   <div class="in">
