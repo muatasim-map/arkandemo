@@ -105,7 +105,7 @@ export function initHero() {
     if (frameEl) frameEl.textContent = String(i).padStart(3, '0');
     let b = 0;
     beats.forEach((bt, n) => { if (i >= bt.from) b = n; });
-    if (!scrubbing) b = 0;
+    if (!scrubbing || scrubP < 0.018) b = 0;
     if (b !== active) {
       active = b;
       idx.forEach((el, n) => el.classList.toggle('is-on', n === b));
@@ -134,9 +134,10 @@ export function initHero() {
     pin: true,
     anticipatePin: 1,
     onUpdate: (self) => {
+      if (self.progress > 0) release();
       scrubP = self.progress;
-      // The headline leaves as the story begins.
-      const out = Math.min(1, self.progress / 0.07);
+      // The headline leaves before beat 01 enters so the two never overlap.
+      const out = Math.min(1, self.progress / 0.015);
       setIntro?.({ opacity: 1 - out, y: -60 * out });
       if (intro) intro.style.pointerEvents = out > 0.6 ? 'none' : '';
       if (fade) fade.style.opacity = String(Math.max(0, (self.progress - 0.93) / 0.07));
@@ -149,7 +150,7 @@ export function initHero() {
   // Chapter index jumps to the start of each beat.
   idx.forEach((el, n) => el.addEventListener('click', () => {
     const from = Math.max(beats[n].from, REST);
-    const p = (from - REST) / (N - 1 - REST) + (n ? 0.004 : 0);
+    const p = (from - REST) / (N - 1 - REST) + (n === 1 ? 0.016 : n ? 0.004 : 0);
     const y = st.start + p * (st.end - st.start);
     if (lenis) lenis.scrollTo(y, { duration: 1.4 });
     else window.scrollTo({ top: y, behavior: 'smooth' });
@@ -158,7 +159,8 @@ export function initHero() {
   return {
     /** Called once the intro has cleared: the plant draws itself in, then scroll takes over. */
     start() {
-      release();
+      if (document.readyState === 'complete') release();
+      else window.addEventListener('load', release, { once: true });
       gsap.to(state, {
         f: REST,
         duration: 1.9,

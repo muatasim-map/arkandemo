@@ -26,7 +26,7 @@ gsap.registerPlugin(ScrollTrigger, Flip, SplitText, DrawSVGPlugin);
 const root = document.documentElement;
 export const reduced = () => root.classList.contains('motion-off');
 
-export let lenis: { scrollTo: (t: number | HTMLElement, o?: object) => void } | null = null;
+export let lenis: { scrollTo: (t: number | HTMLElement, o?: object) => void; destroy?: () => void } | null = null;
 
 async function initSmooth() {
   if (reduced()) return; // native scroll, untouched
@@ -97,6 +97,19 @@ async function boot() {
   // Fonts change line metrics; anything measured before they land is stale.
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   window.addEventListener('load', () => ScrollTrigger.refresh());
+
+  // Respond to live reduced-motion changes (e.g., OS setting or DevTools emulation).
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+    if (e.matches) {
+      root.classList.remove('motion-on', 'lenis-on');
+      root.classList.add('motion-off');
+      ScrollTrigger.getAll().forEach((st) => st.kill());
+      lenis?.destroy?.();
+      lenis = null;
+    } else {
+      location.reload();
+    }
+  });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });

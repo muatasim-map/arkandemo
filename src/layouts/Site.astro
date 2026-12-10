@@ -76,6 +76,7 @@ const graph = {
     <meta name="theme-color" content="#050a12" />
     <link rel="preload" href="/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/plex-mono-500.woff2" as="font" type="font/woff2" crossorigin />
+    {here === '/' && <link rel="preload" href="/hero/running.webp" as="image" fetchpriority="high" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={company.name} />

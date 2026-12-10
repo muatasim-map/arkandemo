@@ -178,7 +178,20 @@ const stops = panels.map((p) => ({ p, d: divisions.find((x) => x.slug === p.slug
   html.motion-on .fm__stop.is-on .fm__link { transition-delay: 0.5s; }
 
   /* Progress rail */
-  html.motion-on .fm__rail { display: block; position: absolute; z-index: 3; right: var(--gutter); top: 50%; transform: translateY(-50%); }
+  html.motion-on .fm__rail {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    right: var(--gutter);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0.7rem 0.95rem;
+    border-radius: 0.85rem;
+    background: rgb(5 10 18 / 0.62);
+    box-shadow: inset 0 0 0 1px var(--rule-dark);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
   .fm__rail ol { display: grid; gap: 0.35rem; }
   .fm__rail button {
     display: flex;
@@ -211,7 +224,7 @@ const stops = panels.map((p) => ({ p, d: divisions.find((x) => x.slug === p.slug
     .fm__verb-w { font-size: min(clamp(2.8rem, 17vw, 5.5rem), 12cqi); }
     .fm__lede { display: none; }
     .fm__svc li { padding-block: 0.35rem; font-size: var(--t-small); }
-    html.motion-on .fm__rail { top: calc(var(--header-h) + 1rem); transform: none; }
+    html.motion-on .fm__rail { top: calc(var(--header-h) + 1rem); transform: none; padding: 0.45rem 0.65rem; }
     html.motion-on .fm__rail ol { display: flex; gap: 0.5rem; }
     .fm__rail b { display: none; }
     .fm__rail button { flex-direction: column-reverse; gap: 0.3rem; padding: 0.2rem; }
